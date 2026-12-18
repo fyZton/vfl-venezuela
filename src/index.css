@@ -1,67 +1,52 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Barlow Condensed", system-ui, sans-serif;
+  --font-display: "Anton", Impact, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
-  --color-obsidian: #08080B;
-  --color-surface: #111116;
-  --color-surface-elevated: #17171F;
-  --color-vinotinto: #C81E37;
-  --color-vinotinto-deep: #8C1427;
-  --color-gold: #E5B84B;
-  --color-gold-dim: #B89132;
-  --color-cyan-broadcast: #22D3EE;
 }
 
 @layer base {
   html {
-    background-color: #08080B;
-    color: #F4F4F5;
+    background-color: #050505;
+    color: #F2EFE9;
     font-family: var(--font-sans);
     -webkit-tap-highlight-color: transparent;
   }
 
   body {
     overflow-x: hidden;
-    background-image:
-      radial-gradient(circle at 18% 0%, rgba(200, 30, 55, 0.14), transparent 36%),
-      radial-gradient(circle at 86% 12%, rgba(229, 184, 75, 0.08), transparent 30%);
+    background-color: #050505;
   }
 }
 
-/* Original VFL Broadcast Chamfered Geometry */
-.vfl-cut {
-  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+/* Subtle analog film grain for authentic street-editorial finish */
+.film-grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-.vfl-cut-sm {
-  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.015em;
 }
 
-.vfl-cut-tr {
-  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);
+.font-mono-tech {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
-/* Subtle diagonal broadcast grid texture */
-.vfl-grid-bg {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 36px 36px;
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
-.vfl-slash-pattern {
-  background-image: repeating-linear-gradient(
-    -55deg,
-    rgba(255, 255, 255, 0.025) 0px,
-    rgba(255, 255, 255, 0.025) 2px,
-    transparent 2px,
-    transparent 12px
-  );
-}
-
-/* Marquee broadcast ticker */
-@keyframes vfl-ticker {
+/* Editorial marquee without icons */
+@keyframes editorial-marquee {
   0% {
     transform: translateX(0);
   }
@@ -70,31 +55,20 @@
   }
 }
 
-.animate-vfl-ticker {
+.animate-marquee {
   display: flex;
   width: max-content;
-  animation: vfl-ticker 34s linear infinite;
+  animation: editorial-marquee 38s linear infinite;
 }
 
-.animate-vfl-ticker:hover {
+.animate-marquee:hover {
   animation-play-state: paused;
 }
 
-/* Tabular numbers for sports standings */
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
-}
-
-/* Hide scrollbars on horizontal filter rails while keeping touch scroll */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
-}
-
-/* Safe area spacing for mobile bottom nav */
-.pb-safe {
-  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }

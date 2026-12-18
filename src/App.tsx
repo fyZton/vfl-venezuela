@@ -20,7 +20,7 @@ export function App() {
   const [selectedMc, setSelectedMc] = useState<McProfile | null>(null);
 
   return (
-    <div className="min-h-screen bg-[#08080B] text-zinc-100">
+    <div className="min-h-screen bg-[#050505] text-[#F2EFE9] film-grain">
       <Navbar />
 
       <main>
