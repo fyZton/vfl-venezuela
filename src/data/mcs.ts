@@ -232,7 +232,7 @@ export const LEGEND_MCS: GuestMcProfile[] = [
     styles: ['Hardcore', 'Barras', 'Historia'],
     bio: 'Uno de los MC más respetados y coreados del rap venezolano, con una trayectoria que marcó generaciones desde Miranda para todo el país. Su Showcase frente a Gona en la Jornada 4 de Maracay unió a la vieja y nueva escuela sobre el escenario oficial de la VFL.',
     photo: './mcs/reis-belico.jpg',
-    photoPosition: 'object-top',
+    photoPosition: 'object-center',
     featuredBattleId: 'j4-gona-reis',
     socials: {
       instagramHandle: '@reisbelicoficial',
