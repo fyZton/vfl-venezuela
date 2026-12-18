@@ -12,102 +12,79 @@ export const McsSection: React.FC<McsSectionProps> = ({ onSelectMc }) => {
   const list = filter === 'oficial' ? OFFICIAL_MCS : LEGEND_MCS;
 
   return (
-    <section id="mcs" className="border-b border-white/15 bg-[#050505]">
-      <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-10 py-14 sm:py-20">
-        {/* Masthead */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pb-8 border-b border-white/15">
+    <section id="mcs" className="bg-[#141418] text-white">
+      <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5 pb-6 border-b border-white/15 mb-8">
           <div>
-            <p className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-zinc-500 mb-2">
-              03 — COMPETIDORES TEMPORADA 02
+            <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#d20a0a]">
+              Competidores Temporada 2
             </p>
-            <h2 className="font-display text-5xl sm:text-6xl lg:text-7xl uppercase leading-[0.9] text-[#F2EFE9]">
-              ROSTER VFL
+            <h2 className="mt-1 font-condensed text-4xl sm:text-5xl font-bold uppercase tracking-[0.02em] text-white leading-none">
+              ROSTER DE MCS
             </h2>
           </div>
 
-          <div className="flex items-center gap-6 font-mono-tech text-xs uppercase tracking-[0.16em]">
+          <div className="flex items-center gap-6">
             <button
               type="button"
               onClick={() => setFilter('oficial')}
-              className={`pb-1.5 border-b-2 transition-colors cursor-pointer ${
+              className={`pb-2 font-condensed text-sm sm:text-base font-semibold uppercase tracking-[0.04em] border-b-[3px] transition-colors cursor-pointer ${
                 filter === 'oficial'
-                  ? 'border-[#D61F2C] text-[#F2EFE9] font-bold'
-                  : 'border-transparent text-zinc-500 hover:text-zinc-200'
+                  ? 'border-[#d20a0a] text-white'
+                  : 'border-transparent text-zinc-400 hover:text-white'
               }`}
             >
-              Oficiales (10)
+              10 MCs Oficiales
             </button>
             <button
               type="button"
               onClick={() => setFilter('leyenda')}
-              className={`pb-1.5 border-b-2 transition-colors cursor-pointer ${
+              className={`pb-2 font-condensed text-sm sm:text-base font-semibold uppercase tracking-[0.04em] border-b-[3px] transition-colors cursor-pointer ${
                 filter === 'leyenda'
-                  ? 'border-[#D61F2C] text-[#F2EFE9] font-bold'
-                  : 'border-transparent text-zinc-500 hover:text-zinc-200'
+                  ? 'border-[#d20a0a] text-white'
+                  : 'border-transparent text-zinc-400 hover:text-white'
               }`}
             >
-              Invitados (04)
+              Invitados y Exhibición
             </button>
           </div>
         </div>
 
-        {/* Architectural Hairline Roster Grid */}
+        {/* Clean Athletic Roster Cards */}
         <div
-          className={`mt-8 grid border-t border-l border-white/15 bg-[#050505] ${
+          className={`grid gap-x-5 gap-y-8 ${
             filter === 'oficial'
               ? 'grid-cols-2 md:grid-cols-3 lg:grid-cols-5'
               : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'
           }`}
         >
-          {list.map((mc, idx) => (
+          {list.map((mc) => (
             <article
               key={mc.id}
               onClick={() => onSelectMc(mc)}
-              className="group bg-[#050505] hover:bg-[#0D0D10] border-r border-b border-white/15 transition-colors cursor-pointer flex flex-col justify-between"
+              className="group cursor-pointer flex flex-col"
             >
-              {/* Top Index Line */}
-              <div className="px-3.5 py-2.5 border-b border-white/10 flex items-center justify-between font-mono-tech text-[10px] uppercase tracking-[0.16em]">
-                <span className={mc.rank === 1 ? 'text-[#D61F2C] font-bold' : 'text-zinc-500'}>
-                  {mc.rank ? `#${String(mc.rank).padStart(2, '0')}` : `0${idx + 1}`}
-                </span>
-                <span className="text-zinc-400">
-                  {mc.isChampion ? 'CAMPEÓN T1' : mc.stateCode}
-                </span>
-              </div>
-
-              {/* Raw Monochrome-to-Color Stage Frame */}
-              <div className="relative aspect-[16/10] bg-black overflow-hidden">
+              <div className="relative aspect-[4/3] bg-black overflow-hidden">
                 <YoutubeThumb
                   youtubeId={mc.accentYoutubeId}
                   alt={mc.name}
-                  className={`h-full w-full object-cover ${mc.thumbPosition || 'object-center'} grayscale contrast-125 opacity-80 transition-all duration-500 group-hover:grayscale-0 group-hover:opacity-100 group-hover:scale-[1.04]`}
+                  className={`h-full w-full object-cover ${mc.thumbPosition || 'object-center'} transition-transform duration-500 group-hover:scale-[1.05]`}
                 />
+                <span className="absolute top-0 left-0 bg-[#d20a0a] text-white font-condensed text-[11px] font-semibold uppercase tracking-[0.06em] px-2 py-0.5">
+                  {mc.isChampion ? 'CAMPEÓN T1' : mc.rank ? `#${mc.rank} · ${mc.stateCode}` : mc.stateCode}
+                </span>
               </div>
 
-              {/* Typographic Identity Block */}
-              <div className="p-3.5 sm:p-4 flex-1 flex flex-col justify-between gap-3">
-                <div>
-                  <h3 className="font-display text-2xl sm:text-[28px] uppercase leading-none text-[#F2EFE9] group-hover:text-[#D61F2C] transition-colors">
-                    {mc.name}
-                  </h3>
-                  <p className="mt-1.5 font-mono-tech text-[10px] uppercase tracking-[0.14em] text-zinc-500">
-                    {mc.state}
-                  </p>
-                </div>
-
-                <div className="pt-2.5 border-t border-white/10 flex items-center justify-between font-mono-tech text-[10px] uppercase tracking-[0.14em] text-zinc-400">
-                  {mc.stats ? (
-                    <>
-                      <span className="text-[#F2EFE9] font-semibold">{mc.stats.pts} PTS</span>
-                      <span>{Math.round(mc.stats.ptb)} PTB</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>Batalla especial</span>
-                      <span className="group-hover:text-[#D61F2C]">↗</span>
-                    </>
-                  )}
-                </div>
+              <div className="pt-3 border-b border-white/10 pb-3">
+                <h3 className="font-condensed text-2xl font-bold uppercase tracking-[0.02em] text-white group-hover:text-[#d20a0a] transition-colors leading-none">
+                  {mc.name}
+                </h3>
+                <p className="mt-1 text-xs text-zinc-400">
+                  {mc.stats
+                    ? `${mc.state} · ${mc.stats.pts} pts`
+                    : `${mc.state} · Batalla especial`}
+                </p>
               </div>
             </article>
           ))}

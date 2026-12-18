@@ -39,87 +39,89 @@ export const McProfileModal: React.FC<McProfileModalProps> = ({ mc, onClose, onP
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-5"
+      className="fixed inset-0 z-50 bg-black/85 flex items-end sm:items-center justify-center p-0 sm:p-5"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={`Perfil de ${mc.name}`}
     >
       <div
-        className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-[#050505] border-t sm:border border-white/20"
+        className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-[#ffffff] text-[#191919] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top Bar */}
-        <div className="px-5 py-3.5 border-b border-white/15 flex items-center justify-between font-mono-tech text-[11px] uppercase tracking-[0.18em]">
-          <span className="text-zinc-400">
-            {mc.rank ? `POSICIÓN #${String(mc.rank).padStart(2, '0')} · ${mc.state}` : `INVITADO · ${mc.state}`}
-          </span>
+        {/* Top Dark Header */}
+        <div className="bg-[#141418] text-white px-5 py-4 flex items-center justify-between">
+          <div>
+            <span className="text-xs font-semibold uppercase tracking-[0.06em] text-[#d20a0a]">
+              {mc.rank ? `Posición #${mc.rank} · ${mc.state}` : `Invitado · ${mc.state}`}
+            </span>
+            <h3 className="font-condensed text-3xl sm:text-4xl font-bold uppercase leading-none mt-0.5">
+              {mc.name}
+            </h3>
+          </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Cerrar ficha"
-            className="border border-white/20 hover:bg-[#D61F2C] hover:border-[#D61F2C] px-3 py-1 text-[#F2EFE9] transition-colors cursor-pointer"
+            className="bg-white/10 hover:bg-[#d20a0a] px-3.5 py-1.5 font-condensed text-xs font-semibold uppercase tracking-[0.06em] text-white transition-colors cursor-pointer"
           >
-            Cerrar ×
+            Cerrar ✕
           </button>
         </div>
 
-        {/* Cover */}
-        <div className="relative aspect-[16/8] bg-black overflow-hidden border-b border-white/15">
+        {/* Photo Banner */}
+        <div className="relative aspect-[16/8] bg-black overflow-hidden">
           <YoutubeThumb
             youtubeId={mc.accentYoutubeId}
             alt={mc.name}
-            className={`h-full w-full object-cover ${mc.thumbPosition || 'object-center'} opacity-60`}
+            className={`h-full w-full object-cover ${mc.thumbPosition || 'object-center'}`}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-transparent to-transparent" />
-          <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between gap-4">
-            <div>
-              {mc.isChampion && (
-                <span className="inline-block bg-[#F2EFE9] text-[#050505] px-2 py-0.5 font-mono-tech text-[10px] font-bold uppercase tracking-[0.16em] mb-2">
-                  Campeón Defensor T1
-                </span>
-              )}
-              <h3 className="font-display text-5xl sm:text-6xl uppercase leading-none text-[#F2EFE9]">
-                {mc.name}
-              </h3>
-            </div>
-          </div>
+          {mc.isChampion && (
+            <span className="absolute top-3 left-3 bg-[#d20a0a] text-white font-condensed text-xs font-semibold uppercase tracking-[0.06em] px-2.5 py-1">
+              Campeón Defensor Temporada 1
+            </span>
+          )}
         </div>
 
-        {/* Content */}
+        {/* Details & Battles */}
         <div className="p-5 sm:p-6 space-y-6">
-          <p className="text-sm text-zinc-300 leading-relaxed">{mc.bio}</p>
+          <p className="text-sm text-[#404040] leading-relaxed">{mc.bio}</p>
 
           {mc.stats && (
-            <div className="grid grid-cols-4 divide-x divide-white/15 border border-white/15 text-center">
-              <div className="py-3">
-                <div className="font-display text-3xl text-[#F2EFE9] tabular-nums">{mc.stats.pts}</div>
-                <div className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-zinc-500">PTS</div>
+            <div className="grid grid-cols-4 divide-x divide-[#e5e5e5] border-y border-[#e5e5e5] py-3.5 text-center">
+              <div>
+                <div className="font-condensed text-2xl sm:text-3xl font-bold text-[#191919] tabular-nums">
+                  {mc.stats.pts}
+                </div>
+                <div className="text-[11px] font-semibold uppercase text-[#737373]">PTS</div>
               </div>
-              <div className="py-3">
-                <div className="font-display text-3xl text-[#F2EFE9] tabular-nums">{mc.stats.ptb.toFixed(1)}</div>
-                <div className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-zinc-500">PTB</div>
+              <div>
+                <div className="font-condensed text-2xl sm:text-3xl font-bold text-[#191919] tabular-nums">
+                  {mc.stats.ptb.toFixed(1)}
+                </div>
+                <div className="text-[11px] font-semibold uppercase text-[#737373]">PTB</div>
               </div>
-              <div className="py-3">
-                <div className="font-display text-3xl text-[#F2EFE9] tabular-nums">
+              <div>
+                <div className="font-condensed text-2xl sm:text-3xl font-bold text-[#191919] tabular-nums">
                   {mc.stats.v}/{mc.stats.vr}
                 </div>
-                <div className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-zinc-500">V / VR</div>
+                <div className="text-[11px] font-semibold uppercase text-[#737373]">V / VR</div>
               </div>
-              <div className="py-3">
-                <div className="font-display text-3xl text-[#D61F2C] tabular-nums">{mc.stats.mvp}</div>
-                <div className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-zinc-500">MVP</div>
+              <div>
+                <div className="font-condensed text-2xl sm:text-3xl font-bold text-[#d20a0a] tabular-nums">
+                  {mc.stats.mvp}
+                </div>
+                <div className="text-[11px] font-semibold uppercase text-[#737373]">MVP</div>
               </div>
             </div>
           )}
 
-          {/* Playable Battles */}
           <div>
-            <h4 className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-zinc-500 pb-3 border-b border-white/15">
-              Archivo de Batallas ({mcBattles.length})
+            <h4 className="font-condensed text-lg font-bold uppercase tracking-[0.03em] text-[#191919] pb-2 border-b border-[#e5e5e5]">
+              Batallas en la VFL ({mcBattles.length})
             </h4>
 
-            <div className="divide-y divide-white/10">
+            <div className="divide-y divide-[#e5e5e5]">
               {mcBattles.map((battle) => (
                 <button
                   key={battle.id}
@@ -132,17 +134,17 @@ export const McProfileModal: React.FC<McProfileModalProps> = ({ mc, onClose, onP
                       subtitle: `${battle.views} visualizaciones · ${battle.duration}`,
                     });
                   }}
-                  className="w-full py-3.5 flex items-center justify-between gap-4 text-left hover:bg-white/[0.04] transition-colors cursor-pointer group"
+                  className="w-full py-3.5 flex items-center justify-between gap-4 text-left hover:bg-[#f5f5f5] transition-colors cursor-pointer group"
                 >
                   <div className="min-w-0">
-                    <span className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-zinc-500">
-                      {battle.jornadaId.toUpperCase()} · {battle.views} views · {battle.duration}
-                    </span>
-                    <p className="font-display text-2xl uppercase text-[#F2EFE9] group-hover:text-[#D61F2C] transition-colors truncate">
-                      {battle.mcA} <span className="text-zinc-600">vs</span> {battle.mcB}
+                    <p className="font-condensed text-xl font-bold uppercase text-[#191919] group-hover:text-[#d20a0a] transition-colors truncate">
+                      {battle.mcA} vs. {battle.mcB}
+                    </p>
+                    <p className="text-xs text-[#737373]">
+                      {battle.jornadaId.toUpperCase()} · {battle.views} vistas · {battle.duration}
                     </p>
                   </div>
-                  <span className="shrink-0 font-mono-tech text-xs font-bold uppercase tracking-[0.14em] text-zinc-400 group-hover:text-[#F2EFE9]">
+                  <span className="shrink-0 font-condensed text-xs font-bold uppercase tracking-[0.06em] text-[#d20a0a]">
                     ▶ Ver
                   </span>
                 </button>

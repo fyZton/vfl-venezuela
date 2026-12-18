@@ -5,122 +5,89 @@ import { SPONSORS } from '../data/sponsors';
 export const TicketsSponsorsSection: React.FC = () => {
   return (
     <section id="entradas">
-      {/* Printed-Poster Contrast Band (Bone Paper + Jet Black Ink) */}
-      <div className="bg-[#EFECE6] text-[#0A0A0A] border-b border-black/15">
-        <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-10 py-16 sm:py-24">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-            {/* Left Poster Callout */}
-            <div className="lg:col-span-6 space-y-6">
-              <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D61F2C]">
-                04 — GIRA NACIONAL TEMPORADA 02 · EN VIVO
-              </p>
-              <h2 className="font-display text-5xl sm:text-7xl lg:text-[84px] uppercase leading-[0.88] text-[#0A0A0A]">
-                PRÓXIMA
-                <span className="block">JORNADA 05.</span>
-              </h2>
-              <p className="max-w-lg text-sm sm:text-base text-neutral-700 leading-relaxed">
-                Venta digital oficial a través de <strong className="text-black">Goliiive</strong> y
-                boletería física en sucursales autorizadas de{' '}
-                <strong className="text-black">Jagi Caps Venezuela</strong>. Zonas General, VIP y
-                Meet &amp; Greet disponibles según aforo de cada sede.
-              </p>
+      {/* UFC Events-Style Centered Dark Crimson/Charcoal Arena Banner */}
+      <div className="relative bg-[#111114] text-white overflow-hidden border-t border-white/10">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[linear-gradient(125deg,rgba(210,10,10,0.28)_0%,rgba(17,17,20,0.92)_48%,rgba(210,10,10,0.18)_100%)]"
+        />
 
-              <div className="flex flex-col sm:flex-row gap-3 pt-2">
-                <a
-                  href={VFL_LINKS.goliiive}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="bg-[#0A0A0A] hover:bg-[#D61F2C] text-[#EFECE6] px-7 py-4 font-mono-tech text-xs font-bold uppercase tracking-[0.18em] text-center transition-colors"
-                >
-                  Comprar en Goliiive ↗
-                </a>
-                <a
-                  href={VFL_LINKS.instagram}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="border border-black/30 hover:border-black text-[#0A0A0A] px-6 py-4 font-mono-tech text-xs font-bold uppercase tracking-[0.18em] text-center transition-colors"
-                >
-                  Anuncio de Sede · IG ↗
-                </a>
-              </div>
-            </div>
+        <div className="relative mx-auto max-w-[1100px] px-4 sm:px-6 lg:px-8 py-16 sm:py-24 text-center">
+          <div className="h-[5px] w-20 bg-[#d20a0a] vfl-slash mx-auto mb-5" />
+          <p className="font-condensed text-sm sm:text-base font-semibold uppercase tracking-[0.1em] text-zinc-300">
+            Liga Freestyle Venezuela · Gira Nacional 2026
+          </p>
+          <h2 className="mt-2 font-condensed text-5xl sm:text-7xl font-bold uppercase tracking-[0.02em] text-white leading-[0.94]">
+            JORNADA 05 · PRÓXIMAMENTE
+          </h2>
+          <p className="mt-4 text-sm sm:text-base text-zinc-300 max-w-2xl mx-auto leading-relaxed">
+            Entradas oficiales disponibles online a través de{' '}
+            <strong className="text-white">Goliiive</strong> y puntos físicos autorizados en tiendas{' '}
+            <strong className="text-white">Jagi Caps Venezuela</strong>.
+          </p>
 
-            {/* Right Raw Tour Itinerary Table */}
-            <div className="lg:col-span-6 border-t-2 border-black">
-              <div className="py-3 flex items-center justify-between font-mono-tech text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-500 border-b border-black/15">
-                <span>Ruta Temporada 02</span>
-                <span>Estado</span>
-              </div>
-
-              <div className="divide-y divide-black/15">
-                {TOUR_STOPS.map((stop) => {
-                  const upcoming = stop.status === 'upcoming';
-                  return (
-                    <div
-                      key={stop.jornada}
-                      className={`py-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 ${
-                        upcoming ? 'bg-black/[0.04] px-3 -mx-3' : ''
-                      }`}
-                    >
-                      <div className="flex items-baseline gap-4">
-                        <span
-                          className={`font-mono-tech text-xs font-bold ${
-                            upcoming ? 'text-[#D61F2C]' : 'text-neutral-500'
-                          }`}
-                        >
-                          {stop.jornada}
-                        </span>
-                        <div>
-                          <span className="font-display text-2xl sm:text-3xl uppercase text-[#0A0A0A] leading-none">
-                            {stop.city}
-                          </span>
-                          <span className="block font-mono-tech text-[11px] uppercase tracking-[0.12em] text-neutral-600 mt-0.5">
-                            {stop.venue}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="pl-10 sm:pl-0 sm:text-right font-mono-tech text-[11px] uppercase tracking-[0.14em]">
-                        <span
-                          className={
-                            upcoming
-                              ? 'bg-[#D61F2C] text-white px-2 py-0.5 font-bold'
-                              : 'text-neutral-600'
-                          }
-                        >
-                          {stop.date}
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Minimal Typographic Partners Wall */}
-      <div className="bg-[#050505] border-b border-white/15">
-        <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-10 py-12 sm:py-16">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-8 border-b border-white/15">
-            <p className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-zinc-500">
-              Aliados &amp; Producción Oficial
-            </p>
+          {/* Sharp Solid White Rectangular CTAs (UFC Events Style) */}
+          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+            <a
+              href={VFL_LINKS.goliiive}
+              target="_blank"
+              rel="noreferrer"
+              className="w-full sm:w-auto bg-white hover:bg-[#d20a0a] text-[#141418] hover:text-white font-condensed text-sm sm:text-base font-bold uppercase tracking-[0.06em] px-8 py-4 transition-colors"
+            >
+              Comprar boletos en Goliiive
+            </a>
             <a
               href={VFL_LINKS.instagram}
               target="_blank"
               rel="noreferrer"
-              className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.16em] text-[#F2EFE9] hover:text-[#D61F2C] transition-colors"
+              className="w-full sm:w-auto border-2 border-white hover:bg-white text-white hover:text-[#141418] font-condensed text-sm sm:text-base font-bold uppercase tracking-[0.06em] px-8 py-3.5 transition-colors"
             >
-              Patrocinios y Prensa · @ligafreestylevenezuela ↗
+              Seguir anuncios en Instagram
             </a>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/15 border-b border-white/15">
+          {/* Clean Tour Stops Row */}
+          <div className="mt-12 pt-8 border-t border-white/15 grid grid-cols-2 sm:grid-cols-5 gap-4 text-left sm:text-center">
+            {TOUR_STOPS.map((stop) => (
+              <div key={stop.jornada}>
+                <span
+                  className={`font-condensed text-xs font-semibold uppercase tracking-[0.08em] ${
+                    stop.status === 'upcoming' ? 'text-[#d20a0a]' : 'text-zinc-400'
+                  }`}
+                >
+                  {stop.jornada} · {stop.date}
+                </span>
+                <p className="font-condensed text-xl font-bold uppercase text-white mt-0.5">
+                  {stop.city}
+                </p>
+                <p className="text-xs text-zinc-400">{stop.venue}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Clean Partners Strip on White */}
+      <div className="bg-[#f5f5f5] text-[#191919] border-t border-black/10">
+        <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8 py-12">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-8">
+            <h3 className="font-condensed text-2xl font-bold uppercase tracking-[0.03em] text-[#191919]">
+              Aliados y Sponsors Oficiales
+            </h3>
+            <a
+              href={VFL_LINKS.instagram}
+              target="_blank"
+              rel="noreferrer"
+              className="text-xs font-semibold uppercase tracking-[0.05em] text-[#d20a0a] hover:underline"
+            >
+              Contacto comercial y prensa →
+            </a>
+          </div>
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
             {SPONSORS.map((sp) => (
-              <div key={sp.id} className="py-7 sm:px-6 first:sm:pl-0 last:sm:pr-0 flex flex-col justify-between gap-3">
-                <span className="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-zinc-500">
+              <div key={sp.id} className="bg-white p-5 border border-black/8 flex flex-col justify-between">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#737373]">
                   {sp.category}
                 </span>
                 {sp.url ? (
@@ -128,12 +95,12 @@ export const TicketsSponsorsSection: React.FC = () => {
                     href={sp.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="font-display text-3xl uppercase text-[#F2EFE9] hover:text-[#D61F2C] transition-colors leading-none"
+                    className="mt-2 font-condensed text-2xl font-bold uppercase text-[#191919] hover:text-[#d20a0a] transition-colors"
                   >
-                    {sp.name} ↗
+                    {sp.name}
                   </a>
                 ) : (
-                  <span className="font-display text-3xl uppercase text-[#F2EFE9] leading-none">
+                  <span className="mt-2 font-condensed text-2xl font-bold uppercase text-[#191919]">
                     {sp.name}
                   </span>
                 )}

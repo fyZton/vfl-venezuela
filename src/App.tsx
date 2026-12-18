@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
-import { StandingsSection } from './components/StandingsSection';
 import { JornadasSection } from './components/JornadasSection';
+import { StandingsSection } from './components/StandingsSection';
 import { McsSection } from './components/McsSection';
 import { TicketsSponsorsSection } from './components/TicketsSponsorsSection';
 import { Footer } from './components/Footer';
@@ -20,13 +20,13 @@ export function App() {
   const [selectedMc, setSelectedMc] = useState<McProfile | null>(null);
 
   return (
-    <div className="min-h-screen bg-[#050505] text-[#F2EFE9] film-grain">
+    <div className="min-h-screen bg-[#141418]">
       <Navbar />
 
       <main>
         <HeroSection onPlayVideo={setActiveVideo} />
-        <StandingsSection onSelectMc={setSelectedMc} />
         <JornadasSection onPlayVideo={setActiveVideo} />
+        <StandingsSection onSelectMc={setSelectedMc} />
         <McsSection onSelectMc={setSelectedMc} />
         <TicketsSponsorsSection />
       </main>

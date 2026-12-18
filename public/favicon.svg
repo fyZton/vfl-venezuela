@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" fill="#050505"/>
-  <rect x="3" y="3" width="58" height="58" fill="none" stroke="#D61F2C" stroke-width="3"/>
-  <text x="32" y="42" text-anchor="middle" fill="#F2EFE9" font-family="Impact, Arial Black, sans-serif" font-size="28" letter-spacing="1">VFL</text>
+  <rect width="64" height="64" fill="#141418"/>
+  <text x="32" y="42" text-anchor="middle" fill="#FFFFFF" font-family="Arial Black, Impact, sans-serif" font-style="italic" font-weight="900" font-size="27">VFL</text>
+  <polygon points="14,48 50,48 47,53 11,53" fill="#d20a0a"/>
 </svg>

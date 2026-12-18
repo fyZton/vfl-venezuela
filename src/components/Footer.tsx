@@ -4,65 +4,69 @@ import { VFL_LINKS } from '../data/jornadas';
 
 export const Footer: React.FC = () => {
   return (
-    <footer className="bg-[#050505]">
-      <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-10 py-12 sm:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-white/15">
-          <div className="md:col-span-6 space-y-4">
-            <VflLogo />
-            <p className="text-xs sm:text-sm text-zinc-500 max-w-sm leading-relaxed">
-              Competición profesional de freestyle rap en Venezuela. Temporada 02 en gira nacional.
+    <footer className="bg-[#000000] text-white">
+      <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8 py-12 sm:py-14">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-white/10">
+          <div className="md:col-span-5 space-y-3">
+            <VflLogo inverted size="lg" />
+            <p className="text-sm text-zinc-400 max-w-sm leading-relaxed">
+              Liga Freestyle Venezuela (VFL). Temporada 2 en gira nacional. #ElPaísMásHipHop.
             </p>
           </div>
 
-          <div className="md:col-span-3 space-y-2.5 font-mono-tech text-[11px] uppercase tracking-[0.16em]">
-            <p className="text-zinc-600 mb-3">Índice</p>
-            <a href="#clasificacion" className="block text-zinc-400 hover:text-white">
-              01 · Clasificación
+          <div className="md:col-span-3 space-y-2">
+            <h4 className="font-condensed text-sm font-semibold uppercase tracking-[0.06em] text-zinc-400 mb-3">
+              La Liga
+            </h4>
+            <a href="#jornadas" className="block text-sm text-zinc-300 hover:text-white">
+              Jornadas Temporada 2
             </a>
-            <a href="#jornadas" className="block text-zinc-400 hover:text-white">
-              02 · Jornadas
+            <a href="#clasificacion" className="block text-sm text-zinc-300 hover:text-white">
+              Clasificación Oficial
             </a>
-            <a href="#mcs" className="block text-zinc-400 hover:text-white">
-              03 · Roster
+            <a href="#mcs" className="block text-sm text-zinc-300 hover:text-white">
+              Roster de MCs
             </a>
-            <a href="#entradas" className="block text-zinc-400 hover:text-white">
-              04 · Entradas
+            <a href="#entradas" className="block text-sm text-zinc-300 hover:text-white">
+              Entradas y Gira
             </a>
           </div>
 
-          <div className="md:col-span-3 space-y-2.5 font-mono-tech text-[11px] uppercase tracking-[0.16em]">
-            <p className="text-zinc-600 mb-3">Oficial</p>
+          <div className="md:col-span-4 space-y-2">
+            <h4 className="font-condensed text-sm font-semibold uppercase tracking-[0.06em] text-zinc-400 mb-3">
+              Canales Oficiales
+            </h4>
             <a
               href={VFL_LINKS.youtube}
               target="_blank"
               rel="noreferrer"
-              className="block text-zinc-400 hover:text-[#D61F2C]"
+              className="block text-sm text-zinc-300 hover:text-[#d20a0a]"
             >
-              YouTube ↗
+              YouTube — @LigaFreestyleVenezuela
             </a>
             <a
               href={VFL_LINKS.instagram}
               target="_blank"
               rel="noreferrer"
-              className="block text-zinc-400 hover:text-[#D61F2C]"
+              className="block text-sm text-zinc-300 hover:text-[#d20a0a]"
             >
-              Instagram ↗
+              Instagram — @ligafreestylevenezuela
             </a>
             <a
               href={VFL_LINKS.goliiive}
               target="_blank"
               rel="noreferrer"
-              className="block text-zinc-400 hover:text-[#D61F2C]"
+              className="block text-sm text-zinc-300 hover:text-[#d20a0a]"
             >
-              Goliiive ↗
+              Boletos — Goliiive Venezuela
             </a>
           </div>
         </div>
 
-        <div className="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 font-mono-tech text-[10px] uppercase tracking-[0.18em] text-zinc-600">
-          <span>© 2026 Liga Freestyle Venezuela (VFL)</span>
-          <a href="#inicio" className="text-zinc-400 hover:text-white">
-            Arriba ↑
+        <div className="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-zinc-500">
+          <span>© 2026 Liga Freestyle Venezuela (VFL). Todos los derechos reservados.</span>
+          <a href="#inicio" className="font-condensed uppercase tracking-[0.06em] text-zinc-400 hover:text-white">
+            Volver arriba ↑
           </a>
         </div>
       </div>
