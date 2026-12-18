@@ -98,14 +98,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onPlayVideo }) => {
                       {leader.mc.name} y {runnerUp.mc.name}
                     </strong>{' '}
                     comparten la cima{bothUnbeaten ? ' invictos' : ''} con {leader.pts} puntos tras
-                    la {latestJornada.name} (MVP: {mvpName} en la {latestJornada.venue})
+                    la {latestJornada.name} (MVP: {mvpName} en {latestJornada.venue})
                     {heroBattle ? `, encabezada por ${heroBattle.mcA} vs. ${heroBattle.mcB}.` : '.'}
                   </>
                 ) : (
                   <>
                     <strong className="text-[#191919]">{leader.mc.name}</strong> lidera la tabla
                     {leaderUnbeaten ? ' invicto' : ''} con {leader.pts} puntos tras la{' '}
-                    {latestJornada.name} en la {latestJornada.venue} (MVP: {mvpName}).
+                    {latestJornada.name} en {latestJornada.venue} (MVP: {mvpName}).
                   </>
                 )}
               </p>

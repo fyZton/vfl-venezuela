@@ -89,7 +89,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onMenuOpenChange }) => {
                     key={item.href}
                     href={item.href}
                     aria-current={isActive ? 'location' : undefined}
-                    className={`min-h-[44px] inline-flex items-center font-condensed text-[15px] font-semibold uppercase tracking-[0.04em] transition-colors border-b-2 ${
+                    className={`min-h-[44px] inline-flex items-center whitespace-nowrap font-condensed text-[15px] font-semibold uppercase tracking-[0.04em] transition-colors border-b-2 ${
                       isActive
                         ? scrolled
                           ? 'border-[#d20a0a] text-[#ff4d4d]'
@@ -108,7 +108,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onMenuOpenChange }) => {
 
           {/* Center Brand Wordmark */}
           <div className="flex justify-center">
-            <a href="#inicio" aria-label="Inicio Liga Freestyle Venezuela" className="py-1">
+            <a
+              href="#inicio"
+              aria-label="Inicio Liga Freestyle Venezuela"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center px-1"
+            >
               <VflLogo inverted={scrolled} />
             </a>
           </div>
@@ -125,7 +129,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onMenuOpenChange }) => {
                     target={item.external ? '_blank' : undefined}
                     rel={item.external ? 'noopener' : undefined}
                     aria-current={isActive ? 'location' : undefined}
-                    className={`min-h-[44px] inline-flex items-center font-condensed text-[15px] font-semibold uppercase tracking-[0.04em] transition-colors border-b-2 ${
+                    className={`min-h-[44px] inline-flex items-center whitespace-nowrap font-condensed text-[15px] font-semibold uppercase tracking-[0.04em] transition-colors border-b-2 ${
                       isActive
                         ? scrolled
                           ? 'border-[#d20a0a] text-[#ff4d4d]'

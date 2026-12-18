@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { JornadasSection } from './components/JornadasSection';
@@ -31,16 +31,20 @@ export function App() {
     };
   }, [hasOverlayOpen]);
 
+  // Remove inert synchronously in useLayoutEffect BEFORE child useModalA11y restores focus to opener
+  useLayoutEffect(() => {
+    const el = backgroundRef.current;
+    if (!el || hasModalOpen) return;
+    el.removeAttribute('inert');
+    el.removeAttribute('aria-hidden');
+  }, [hasModalOpen]);
+
+  // Apply inert after child useModalA11y captures openerRef
   useEffect(() => {
     const el = backgroundRef.current;
-    if (!el) return;
-    if (hasModalOpen) {
-      el.setAttribute('inert', '');
-      el.setAttribute('aria-hidden', 'true');
-    } else {
-      el.removeAttribute('inert');
-      el.removeAttribute('aria-hidden');
-    }
+    if (!el || !hasModalOpen) return;
+    el.setAttribute('inert', '');
+    el.setAttribute('aria-hidden', 'true');
   }, [hasModalOpen]);
 
   const handleCloseVideo = useCallback(() => setActiveVideo(null), []);

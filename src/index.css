@@ -48,11 +48,3 @@
 .vfl-slash {
   transform: skewX(-24deg);
 }
-
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
