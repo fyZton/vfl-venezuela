@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 interface YoutubeThumbProps {
   youtubeId: string;
@@ -15,6 +15,10 @@ export const YoutubeThumb: React.FC<YoutubeThumbProps> = ({
 }) => {
   const [src, setSrc] = useState(`https://i.ytimg.com/vi/${youtubeId}/maxresdefault.jpg`);
 
+  useEffect(() => {
+    setSrc(`https://i.ytimg.com/vi/${youtubeId}/maxresdefault.jpg`);
+  }, [youtubeId]);
+
   return (
     <img
       src={src}
@@ -26,7 +30,6 @@ export const YoutubeThumb: React.FC<YoutubeThumbProps> = ({
         }
       }}
       onLoad={(e) => {
-        // YouTube returns a 120x90 grey placeholder when maxresdefault doesn't exist
         const img = e.currentTarget;
         if (img.naturalWidth <= 120 && !src.includes('hqdefault.jpg')) {
           setSrc(`https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`);

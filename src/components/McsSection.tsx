@@ -53,9 +53,9 @@ export const McsSection: React.FC<McsSectionProps> = ({ onSelectMc }) => {
 
         {/* Architectural Hairline Roster Grid */}
         <div
-          className={`mt-8 grid gap-px bg-white/15 border border-white/15 ${
+          className={`mt-8 grid border-t border-l border-white/15 bg-[#050505] ${
             filter === 'oficial'
-              ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5'
+              ? 'grid-cols-2 md:grid-cols-3 lg:grid-cols-5'
               : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'
           }`}
         >
@@ -63,7 +63,7 @@ export const McsSection: React.FC<McsSectionProps> = ({ onSelectMc }) => {
             <article
               key={mc.id}
               onClick={() => onSelectMc(mc)}
-              className="group bg-[#050505] hover:bg-[#0D0D10] transition-colors cursor-pointer flex flex-col justify-between"
+              className="group bg-[#050505] hover:bg-[#0D0D10] border-r border-b border-white/15 transition-colors cursor-pointer flex flex-col justify-between"
             >
               {/* Top Index Line */}
               <div className="px-3.5 py-2.5 border-b border-white/10 flex items-center justify-between font-mono-tech text-[10px] uppercase tracking-[0.16em]">

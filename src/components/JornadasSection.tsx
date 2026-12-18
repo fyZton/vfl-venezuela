@@ -174,7 +174,7 @@ export const JornadasSection: React.FC<JornadasSectionProps> = ({ onPlayVideo })
           )}
 
           {/* Hairline Grid for Remaining Battles */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-white/15 border border-white/15">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-t border-l border-white/15 bg-[#050505]">
             {restBattles.map((battle) => (
               <article
                 key={battle.id}
@@ -185,7 +185,7 @@ export const JornadasSection: React.FC<JornadasSectionProps> = ({ onPlayVideo })
                     subtitle: `${battle.views} visualizaciones · ${battle.duration}`,
                   })
                 }
-                className="group bg-[#050505] hover:bg-[#0B0B0D] transition-colors cursor-pointer flex flex-col"
+                className="group bg-[#050505] hover:bg-[#0B0B0D] border-r border-b border-white/15 transition-colors cursor-pointer flex flex-col"
               >
                 <div className="relative aspect-video bg-black overflow-hidden">
                   <YoutubeThumb

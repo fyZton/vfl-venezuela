@@ -18,6 +18,16 @@
     overflow-x: hidden;
     background-color: #050505;
   }
+
+  section[id] {
+    scroll-margin-top: 112px;
+  }
+
+  @media (min-width: 768px) {
+    section[id] {
+      scroll-margin-top: 72px;
+    }
+  }
 }
 
 /* Subtle analog film grain for authentic street-editorial finish */
