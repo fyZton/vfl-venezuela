@@ -99,15 +99,14 @@ export const McsSection: React.FC<McsSectionProps> = ({ onSelectMc }) => {
                   <img
                     src={mc.photo}
                     alt=""
-                    loading="lazy"
                     decoding="async"
                     width={640}
                     height={480}
-                    className={`h-full w-full object-cover ${mc.photoPosition || 'object-center'} brightness-95 contrast-105 transition-transform duration-500 group-hover:scale-[1.06] group-hover:brightness-100`}
+                    className={`h-full w-full object-cover ${mc.photoPosition || 'object-center'} contrast-105 transition-transform duration-500 group-hover:scale-[1.06]`}
                   />
                   <div
                     aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-t from-[#1b1b21] via-black/25 to-black/35"
+                    className="absolute inset-0 bg-gradient-to-t from-[#1b1b21]/80 via-transparent to-black/20"
                   />
                   <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
                     <span className="bg-[#141418]/90 text-white font-condensed text-[11px] font-semibold uppercase tracking-[0.06em] px-2 py-0.5">
