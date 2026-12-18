@@ -80,17 +80,28 @@ export const FORM_BADGE_CLASS: Record<FormResult, string> = {
   D: 'bg-rose-50 text-[#b30808] border-rose-200',
 };
 
+export interface McSocials {
+  instagramHandle?: string;
+  instagramUrl?: string;
+  youtubeUrl: string;
+}
+
 interface BaseMcProfile {
   id: McId;
   name: string;
+  realName?: string;
+  hometown: string;
   state: string;
   stateCode: string;
   isChampion?: boolean;
   tagline: string;
+  highlights?: string[];
   styles: string[];
   bio: string;
-  accentYoutubeId: string;
-  thumbPosition?: 'object-center' | 'object-left' | 'object-right';
+  photo: string;
+  photoPosition?: string;
+  featuredBattleId: string;
+  socials: McSocials;
 }
 
 export interface OfficialMcProfile extends BaseMcProfile {

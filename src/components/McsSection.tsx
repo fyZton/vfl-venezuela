@@ -2,7 +2,6 @@ import React, { useRef, useState } from 'react';
 import { LEGEND_MCS } from '../data/mcs';
 import { OFFICIAL_STANDINGS, getStandingByMcId } from '../domain/standings';
 import { McProfile } from '../types/vfl';
-import { YoutubeThumb } from './YoutubeThumb';
 
 interface McsSectionProps {
   onSelectMc: (mc: McProfile) => void;
@@ -97,11 +96,14 @@ export const McsSection: React.FC<McsSectionProps> = ({ onSelectMc }) => {
             return (
               <article key={mc.id} className="group relative flex flex-col bg-[#1b1b21]">
                 <div className="relative aspect-[4/3] bg-black overflow-hidden w-full">
-                  <YoutubeThumb
-                    youtubeId={mc.accentYoutubeId}
+                  <img
+                    src={mc.photo}
                     alt=""
-                    variant="card"
-                    className={`h-full w-full object-cover ${mc.thumbPosition || 'object-center'} scale-[1.12] brightness-90 contrast-110 transition-transform duration-500 group-hover:scale-[1.18] group-hover:brightness-100`}
+                    loading="lazy"
+                    decoding="async"
+                    width={640}
+                    height={480}
+                    className={`h-full w-full object-cover ${mc.photoPosition || 'object-center'} brightness-95 contrast-105 transition-transform duration-500 group-hover:scale-[1.06] group-hover:brightness-100`}
                   />
                   <div
                     aria-hidden="true"

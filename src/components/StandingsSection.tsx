@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react';
 import { FORMAT_ROUNDS } from '../data/sponsors';
 import { LATEST_COMPLETED_JORNADA, OFFICIAL_STANDINGS, getStandingByMcId } from '../domain/standings';
 import { ComputedStanding, FORM_BADGE_CLASS, FORM_LABELS, McProfile } from '../types/vfl';
-import { YoutubeThumb } from './YoutubeThumb';
 
 type SortKey = 'pts' | 'ptb' | 'v' | 'mvp';
 
@@ -83,11 +82,14 @@ export const StandingsSection: React.FC<StandingsSectionProps> = ({ onSelectMc }
               className="group relative flex items-center gap-4 sm:gap-5 bg-[#f7f7f7] hover:bg-[#efefef] p-4 sm:p-5 transition-colors"
             >
               <div className="w-24 sm:w-28 aspect-[4/3] bg-black overflow-hidden shrink-0">
-                <YoutubeThumb
-                  youtubeId={row.mc.accentYoutubeId}
+                <img
+                  src={row.mc.photo}
                   alt=""
-                  variant="thumb"
-                  className={`h-full w-full object-cover ${row.mc.thumbPosition || 'object-center'}`}
+                  loading="lazy"
+                  decoding="async"
+                  width={640}
+                  height={480}
+                  className={`h-full w-full object-cover ${row.mc.photoPosition || 'object-center'}`}
                 />
               </div>
               <div className="min-w-0">

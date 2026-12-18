@@ -251,7 +251,20 @@ describe('VFL Season 2 Data & Standings Integrity', () => {
     expect(new Set(ids).size).toBe(ids.length);
 
     for (const mc of ALL_MCS) {
-      expect(getBattlesForMc(mc.id).length, `Expected battles for ${mc.name}`).toBeGreaterThan(0);
+      const battles = getBattlesForMc(mc.id);
+      expect(battles.length, `Expected battles for ${mc.name}`).toBeGreaterThan(0);
+      expect(
+        battles.some((b) => b.id === mc.featuredBattleId),
+        `Expected valid featuredBattleId for ${mc.name}`
+      ).toBe(true);
+
+      expect(mc.photo, `Expected local VFL stage photo path for ${mc.name}`).toBe(`./mcs/${mc.id}.jpg`);
+      expect(mc.hometown.length).toBeGreaterThan(4);
+      expect(mc.socials.youtubeUrl).toMatch(/^https:\/\/www\.youtube\.com\/@LigaFreestyleVenezuela/);
+      if (mc.socials.instagramUrl) {
+        expect(mc.socials.instagramUrl).toMatch(/^https:\/\/www\.instagram\.com\/[a-zA-Z0-9._]+\/$/);
+        expect(mc.socials.instagramHandle).toMatch(/^@[a-zA-Z0-9._]+$/);
+      }
     }
 
     const heroId = LATEST_COMPLETED_JORNADA.battles[0].youtubeId;
