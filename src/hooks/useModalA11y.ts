@@ -1,4 +1,4 @@
-import { RefObject, useEffect } from 'react';
+import { RefObject, useEffect, useRef } from 'react';
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])';
@@ -8,13 +8,15 @@ export function useModalA11y(
   onClose: () => void,
   containerRef: RefObject<HTMLElement | null>
 ) {
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
   useEffect(() => {
     if (!isOpen) return;
 
     const previouslyFocused = document.activeElement as HTMLElement | null;
     const container = containerRef.current;
 
-    // Move focus to the first interactive control (typically Close button)
     const focusables = container
       ? Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
       : [];
@@ -27,7 +29,7 @@ export function useModalA11y(
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
 
@@ -55,5 +57,5 @@ export function useModalA11y(
         previouslyFocused.focus();
       }
     };
-  }, [isOpen, onClose, containerRef]);
+  }, [isOpen, containerRef]);
 }

@@ -94,7 +94,7 @@ export const OFFICIAL_MCS: OfficialMcProfile[] = [
     role: 'oficial',
     tagline: 'Oficio carabobeño y resistencia bajo presión',
     styles: ['Respuesta', 'Ritmo', 'Estrategia'],
-    bio: 'Desde Carabobo, Blackit ha encarado un calendario exigente frente a Letra, Luca y Bross, sumando triunfos clave para mantenerse fuera de la zona roja.',
+    bio: 'Desde Carabobo, Blackit ha encarado un calendario exigente frente a Letra, Luca y Bross, sumando un triunfo clave en Maracay para pelear la permanencia.',
     accentYoutubeId: 'c_DBUIe0ex8',
     thumbPosition: 'object-left',
   },

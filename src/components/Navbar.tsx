@@ -184,14 +184,24 @@ export const Navbar: React.FC<NavbarProps> = ({ onMenuOpenChange }) => {
           </nav>
 
           <div className="space-y-4 pt-6 border-t border-white/10">
-            <a
-              href={VFL_LINKS.goliiive}
-              target="_blank"
-              rel="noopener"
-              className="min-h-[48px] flex items-center justify-center w-full bg-[#d20a0a] font-condensed text-base font-semibold uppercase tracking-[0.06em] text-white"
-            >
-              Ver entradas en Goliiive
-            </a>
+            {NEXT_JORNADA?.status === 'proxima' ? (
+              <a
+                href="#entradas"
+                onClick={() => setMenuOpen(false)}
+                className="min-h-[48px] flex items-center justify-center w-full bg-[#d20a0a] font-condensed text-base font-semibold uppercase tracking-[0.06em] text-white"
+              >
+                Info de Entradas y J{NEXT_JORNADA.number}
+              </a>
+            ) : (
+              <a
+                href={VFL_LINKS.goliiive}
+                target="_blank"
+                rel="noopener"
+                className="min-h-[48px] flex items-center justify-center w-full bg-[#d20a0a] font-condensed text-base font-semibold uppercase tracking-[0.06em] text-white"
+              >
+                Ver entradas en Goliiive
+              </a>
+            )}
             <div className="flex items-center justify-center gap-6 text-sm text-zinc-300">
               <a
                 href={VFL_LINKS.youtube}

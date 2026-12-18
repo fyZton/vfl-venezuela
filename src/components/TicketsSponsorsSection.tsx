@@ -19,12 +19,14 @@ export const TicketsSponsorsSection: React.FC<TicketsSponsorsSectionProps> = ({
   const [contactEmail, setContactEmail] = useState('');
   const [interest, setInterest] = useState(SPONSOR_INVENTORY[0]);
   const [submitted, setSubmitted] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   const modalRef = useRef<HTMLDivElement>(null);
 
   const closeMediaKit = () => {
     setMediaKitOpen(false);
     setSubmitted(false);
+    setCopied(false);
     onMediaKitOpenChange?.(false);
   };
 
@@ -40,9 +42,12 @@ export const TicketsSponsorsSection: React.FC<TicketsSponsorsSectionProps> = ({
     setSubmitted(true);
   };
 
-  const whatsappBrief = encodeURIComponent(
-    `Hola equipo comercial de la VFL, soy de ${brandName || 'mi marca'} (${contactEmail || 'contacto comercial'}). Nos interesa recibir el Media Kit y tarifas para: ${interest}.`
-  );
+  const rawBrief = `Hola equipo comercial de la VFL, soy de ${brandName || 'mi marca'} (${contactEmail || 'contacto comercial'}). Nos interesa recibir el Media Kit y tarifas para: ${interest}.`;
+  const whatsappBrief = encodeURIComponent(rawBrief);
+
+  const handleCopyBrief = () => {
+    navigator.clipboard?.writeText(rawBrief).then(() => setCopied(true)).catch(() => {});
+  };
 
   return (
     <section id="entradas">
@@ -346,6 +351,13 @@ export const TicketsSponsorsSection: React.FC<TicketsSponsorsSectionProps> = ({
                     <strong>{brandName}</strong>.
                   </p>
                   <div className="flex flex-wrap gap-2.5 pt-1">
+                    <button
+                      type="button"
+                      onClick={handleCopyBrief}
+                      className="min-h-[44px] inline-flex items-center bg-[#d20a0a] hover:bg-[#b30808] text-white font-condensed text-xs font-semibold uppercase tracking-[0.06em] px-4 transition-colors cursor-pointer"
+                    >
+                      {copied ? 'Brief copiado ✓' : 'Copiar brief'}
+                    </button>
                     <a
                       href={`https://wa.me/?text=${whatsappBrief}`}
                       target="_blank"
