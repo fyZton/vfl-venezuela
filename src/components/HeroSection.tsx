@@ -78,10 +78,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onPlayVideo }) => {
                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
-              <span className="absolute top-4 left-4 bg-[#d20a0a] text-white font-condensed text-xs font-semibold uppercase tracking-[0.08em] px-3 py-1">
-                Jornada 4 · Maracay
-              </span>
-              <span className="absolute bottom-4 right-4 bg-black/85 text-white text-xs font-semibold px-2.5 py-1 tabular-nums">
+              <span className="absolute top-4 right-4 bg-black/85 text-white text-xs font-semibold px-2.5 py-1 tabular-nums">
                 ▶ 35:40
               </span>
             </div>
