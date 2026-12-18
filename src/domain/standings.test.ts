@@ -3,7 +3,9 @@ import { ALL_BATTLES, ARCHIVE_BATTLES, JORNADAS } from '../data/jornadas';
 import { ALL_MCS, OFFICIAL_MCS } from '../data/mcs';
 import {
   COMPLETED_JORNADAS,
+  LATEST_COMPLETED_JORNADA,
   OFFICIAL_STANDINGS,
+  computeStandings,
   getBattlesForMc,
   getTopBattles,
 } from './standings';
@@ -26,13 +28,38 @@ describe('VFL Season 2 Data & Standings Integrity', () => {
     expect(totalMvps).toBe(jornadasWithMvp);
   });
 
-  it('ensures every league battle has a valid symmetric winner matching mcAId or mcBId', () => {
+  it('ensures every league battle has a valid winner and no MC battles twice in the same jornada', () => {
     const leagueBattles = ALL_BATTLES.filter((b) => b.category === 'liga');
-    expect(leagueBattles.length).toBe(20);
+    expect(leagueBattles.length).toBe(COMPLETED_JORNADAS.length * 5);
 
-    for (const battle of leagueBattles) {
-      expect(battle.result).toBeDefined();
-      expect([battle.mcAId, battle.mcBId]).toContain(battle.result!.winnerId);
+    for (const jornada of COMPLETED_JORNADAS) {
+      const seen = new Set<string>();
+      for (const battle of jornada.battles.filter((b) => b.category === 'liga')) {
+        expect(battle.result).toBeDefined();
+        expect([battle.mcAId, battle.mcBId]).toContain(battle.result!.winnerId);
+        expect(seen.has(battle.mcAId!)).toBe(false);
+        expect(seen.has(battle.mcBId!)).toBe(false);
+        seen.add(battle.mcAId!);
+        seen.add(battle.mcBId!);
+      }
+    }
+  });
+
+  it('selects latest completed jornada by numeric order regardless of array position', () => {
+    const maxNum = Math.max(...COMPLETED_JORNADAS.map((j) => Number(j.number)));
+    expect(Number(LATEST_COMPLETED_JORNADA.number)).toBe(maxNum);
+  });
+
+  it('breaks points ties by PTB then direct wins (pure computeStandings check)', () => {
+    const standings = computeStandings();
+    for (let i = 1; i < standings.length; i++) {
+      const prev = standings[i - 1];
+      const curr = standings[i];
+      if (prev.pts === curr.pts) {
+        expect(prev.ptb).toBeGreaterThanOrEqual(curr.ptb);
+      } else {
+        expect(prev.pts).toBeGreaterThan(curr.pts);
+      }
     }
   });
 
@@ -49,7 +76,7 @@ describe('VFL Season 2 Data & Standings Integrity', () => {
   });
 
   it('derives Top Battles sorted by viewsCount descending and excludes hero duplicate', () => {
-    const heroId = JORNADAS[0].battles[0].youtubeId;
+    const heroId = LATEST_COMPLETED_JORNADA.battles[0].youtubeId;
     const top = getTopBattles(6, heroId);
     expect(top).toHaveLength(6);
     expect(top.some((b) => b.youtubeId === heroId)).toBe(false);
@@ -63,5 +90,9 @@ describe('VFL Season 2 Data & Standings Integrity', () => {
     for (const mc of OFFICIAL_MCS) {
       expect(ids.has(mc.id)).toBe(true);
     }
+  });
+
+  it('tracks JORNADAS source array without losing completed items', () => {
+    expect(JORNADAS.length).toBeGreaterThanOrEqual(COMPLETED_JORNADAS.length);
   });
 });

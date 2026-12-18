@@ -1,4 +1,5 @@
 import { SponsorItem } from '../types/vfl';
+import { VFL_CHANNEL_METRICS } from './jornadas';
 
 export const SPONSORS: SponsorItem[] = [
   {
@@ -56,8 +57,15 @@ export const FORMAT_ROUNDS = [
 ];
 
 export const SPONSOR_KPIS = [
-  { value: '3.3M+', label: 'Vistas acumuladas en YouTube' },
-  { value: '23.1K+', label: 'Suscriptores orgánicos' },
-  { value: '16–30', label: 'Audiencia joven urbana' },
-  { value: '4+', label: 'Plazas en gira nacional' },
+  { value: VFL_CHANNEL_METRICS.totalViewsLabel, label: 'Vistas acumuladas en YouTube' },
+  { value: `${VFL_CHANNEL_METRICS.subscribersLabel}+`, label: 'Suscriptores orgánicos' },
+  { value: '436K+', label: 'Récord en una batalla T2' },
+  { value: '4 Jornadas', label: 'Disputadas en Temporada 2' },
+];
+
+export const SPONSOR_INVENTORY = [
+  'Main Sponsor de la Temporada 2 (presencia en tarima, streaming y portada)',
+  'Naming de la Tabla Oficial ("Clasificación presentada por...")',
+  'Premio MVP de la Jornada (mención en vivo + redes + web)',
+  'Activaciones de marca y stands en recintos presenciales',
 ];

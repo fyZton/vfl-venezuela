@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { FORMAT_ROUNDS } from '../data/sponsors';
-import { LATEST_COMPLETED_JORNADA, OFFICIAL_STANDINGS } from '../domain/standings';
+import { LATEST_COMPLETED_JORNADA, OFFICIAL_STANDINGS, getStandingByMcId } from '../domain/standings';
 import { ComputedStanding, FormResult, McProfile } from '../types/vfl';
 import { YoutubeThumb } from './YoutubeThumb';
 
@@ -39,6 +39,7 @@ export const StandingsSection: React.FC<StandingsSectionProps> = ({ onSelectMc }
 
   const leader = OFFICIAL_STANDINGS[0];
   const champion = OFFICIAL_STANDINGS.find((row) => row.mc.isChampion) ?? OFFICIAL_STANDINGS[1];
+  const brossPj = getStandingByMcId('bross')?.pj ?? 3;
 
   return (
     <section id="clasificacion" className="bg-[#ffffff] text-[#191919]">
@@ -161,7 +162,9 @@ export const StandingsSection: React.FC<StandingsSectionProps> = ({ onSelectMc }
               <tr className="border-y-2 border-[#191919] font-condensed text-xs sm:text-[13px] font-semibold uppercase tracking-[0.06em] text-[#4a4a52]">
                 <th
                   scope="col"
-                  className={`py-3 pl-3 pr-2 w-12 ${!compactMobile ? 'sticky left-0 z-10 bg-white' : ''}`}
+                  className={`py-3 pl-3 pr-2 w-[48px] min-w-[48px] max-w-[48px] ${
+                    !compactMobile ? 'sticky left-0 z-10 bg-white' : ''
+                  }`}
                 >
                   Pos
                 </th>
@@ -169,7 +172,7 @@ export const StandingsSection: React.FC<StandingsSectionProps> = ({ onSelectMc }
                   scope="col"
                   className={`py-3 px-2 min-w-[140px] ${
                     !compactMobile
-                      ? 'sticky left-12 z-10 bg-white shadow-[2px_0_6px_rgba(0,0,0,0.06)] md:static md:shadow-none'
+                      ? 'sticky left-[48px] z-10 bg-white shadow-[2px_0_6px_rgba(0,0,0,0.06)] md:static md:shadow-none'
                       : ''
                   }`}
                 >
@@ -178,11 +181,19 @@ export const StandingsSection: React.FC<StandingsSectionProps> = ({ onSelectMc }
                 <th scope="col" className={`py-3 px-2 text-center ${compactMobile ? 'hidden md:table-cell' : ''}`}>
                   <abbr title="Batallas jugadas" className="no-underline">PJ</abbr>
                 </th>
-                <th scope="col" className={`py-3 px-2 text-center ${sortBy === 'pts' ? 'text-[#b30808]' : 'text-[#191919]'}`}>
+                <th
+                  scope="col"
+                  aria-sort={sortBy === 'pts' ? 'descending' : 'none'}
+                  className={`py-3 px-2 text-center ${sortBy === 'pts' ? 'text-[#b30808]' : 'text-[#191919]'}`}
+                >
                   <abbr title="Puntos totales" className="no-underline">PTS</abbr>
                   {sortBy === 'pts' && <span aria-hidden="true"> ↓</span>}
                 </th>
-                <th scope="col" className={`py-3 px-2 text-center ${sortBy === 'v' ? 'text-[#b30808]' : ''} ${compactMobile ? 'hidden md:table-cell' : ''}`}>
+                <th
+                  scope="col"
+                  aria-sort={sortBy === 'v' ? 'descending' : 'none'}
+                  className={`py-3 px-2 text-center ${sortBy === 'v' ? 'text-[#b30808]' : ''} ${compactMobile ? 'hidden md:table-cell' : ''}`}
+                >
                   <abbr title="Victorias directas (3 pts)" className="no-underline">V</abbr>
                   {sortBy === 'v' && <span aria-hidden="true"> ↓</span>}
                 </th>
@@ -195,11 +206,19 @@ export const StandingsSection: React.FC<StandingsSectionProps> = ({ onSelectMc }
                 <th scope="col" className={`py-3 px-2 text-center ${compactMobile ? 'hidden md:table-cell' : ''}`}>
                   <abbr title="Derrotas directas (0 pts)" className="no-underline">D</abbr>
                 </th>
-                <th scope="col" className={`py-3 px-2 text-right ${sortBy === 'ptb' ? 'text-[#b30808]' : ''}`}>
+                <th
+                  scope="col"
+                  aria-sort={sortBy === 'ptb' ? 'descending' : 'none'}
+                  className={`py-3 px-2 text-right ${sortBy === 'ptb' ? 'text-[#b30808]' : ''}`}
+                >
                   <abbr title="Puntos de Batalla acumulados del jurado" className="no-underline">PTB</abbr>
                   {sortBy === 'ptb' && <span aria-hidden="true"> ↓</span>}
                 </th>
-                <th scope="col" className={`py-3 px-2 text-center ${sortBy === 'mvp' ? 'text-[#b30808]' : ''} ${compactMobile ? 'hidden sm:table-cell' : ''}`}>
+                <th
+                  scope="col"
+                  aria-sort={sortBy === 'mvp' ? 'descending' : 'none'}
+                  className={`py-3 px-2 text-center ${sortBy === 'mvp' ? 'text-[#b30808]' : ''} ${compactMobile ? 'hidden sm:table-cell' : ''}`}
+                >
                   MVP{sortBy === 'mvp' && <span aria-hidden="true"> ↓</span>}
                 </th>
                 <th scope="col" className={`py-3 pl-2 text-right ${compactMobile ? 'hidden lg:table-cell' : ''}`}>
@@ -215,7 +234,7 @@ export const StandingsSection: React.FC<StandingsSectionProps> = ({ onSelectMc }
                 return (
                   <tr key={mc.id} className={`group hover:bg-[#f5f5f5] transition-colors border-l-[3px] ${zone.border}`}>
                     <td
-                      className={`py-3.5 pl-3 pr-2 font-condensed text-lg font-bold tabular-nums text-[#191919] ${
+                      className={`py-3.5 pl-3 pr-2 w-[48px] min-w-[48px] max-w-[48px] font-condensed text-lg font-bold tabular-nums text-[#191919] ${
                         !compactMobile ? 'sticky left-0 z-10 bg-white group-hover:bg-[#f5f5f5]' : ''
                       }`}
                     >
@@ -226,7 +245,7 @@ export const StandingsSection: React.FC<StandingsSectionProps> = ({ onSelectMc }
                     <td
                       className={`py-3.5 px-2 ${
                         !compactMobile
-                          ? 'sticky left-12 z-10 bg-white group-hover:bg-[#f5f5f5] shadow-[2px_0_6px_rgba(0,0,0,0.06)] md:static md:shadow-none'
+                          ? 'sticky left-[48px] z-10 bg-white group-hover:bg-[#f5f5f5] shadow-[2px_0_6px_rgba(0,0,0,0.06)] md:static md:shadow-none'
                           : ''
                       }`}
                     >
@@ -325,8 +344,9 @@ export const StandingsSection: React.FC<StandingsSectionProps> = ({ onSelectMc }
             <span className="font-medium">V: 3 pts · VR: 2 pts · DR: 1 pt · D: 0 pts</span>
           </div>
           <p className="text-[#595959]">
-            <strong>PTB:</strong> Puntos de Batalla acumulados del jurado (criterio de desempate).{' '}
-            <strong>Nota T2:</strong> Bross se incorporó desde la Jornada 02 en relevo de Kechu (3 PJ).
+            <strong>PTB:</strong> Puntos de Batalla referenciales sujetos a validación con actas
+            oficiales del jurado VFL. <strong>Nota T2:</strong> Bross se incorporó desde la Jornada
+            02 en relevo de Kechu ({brossPj} PJ).
           </p>
         </div>
 

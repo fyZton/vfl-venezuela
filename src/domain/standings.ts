@@ -1,19 +1,36 @@
 import { ALL_BATTLES, ARCHIVE_BATTLES, JORNADAS } from '../data/jornadas';
 import { OFFICIAL_MCS } from '../data/mcs';
-import { Battle, ComputedStanding, FormResult, Jornada, McId, OfficialMcId } from '../types/vfl';
+import {
+  Battle,
+  ComputedStanding,
+  FormResult,
+  Jornada,
+  McId,
+  OfficialMcId,
+  OfficialMcProfile,
+} from '../types/vfl';
 
-export const COMPLETED_JORNADAS: Jornada[] = JORNADAS.filter((j) => j.status === 'completada');
+export const COMPLETED_JORNADAS: Jornada[] = JORNADAS.filter(
+  (j) => j.status === 'completada'
+).sort((a, b) => Number(b.number) - Number(a.number));
 
 export const LATEST_COMPLETED_JORNADA: Jornada = COMPLETED_JORNADAS[0];
 
-export const NEXT_JORNADA: Jornada | undefined = JORNADAS.find((j) => j.status === 'proxima');
+export const NEXT_JORNADA: Jornada | undefined = JORNADAS.filter(
+  (j) => j.status === 'proxima'
+).sort((a, b) => Number(a.number) - Number(b.number))[0];
 
-export const TOUR_JORNADAS: Jornada[] = [...JORNADAS].sort((a, b) => Number(a.number) - Number(b.number));
+export const TOUR_JORNADAS: Jornada[] = [...JORNADAS].sort(
+  (a, b) => Number(a.number) - Number(b.number)
+);
 
-export function computeStandings(): ComputedStanding[] {
+export function computeStandings(
+  jornadas: Jornada[] = JORNADAS,
+  mcs: OfficialMcProfile[] = OFFICIAL_MCS
+): ComputedStanding[] {
   const map = new Map<OfficialMcId, Omit<ComputedStanding, 'officialRank'>>();
 
-  for (const mc of OFFICIAL_MCS) {
+  for (const mc of mcs) {
     map.set(mc.id, {
       mc,
       pj: 0,
@@ -28,10 +45,9 @@ export function computeStandings(): ComputedStanding[] {
     });
   }
 
-  // Chronological order (J01 -> J04) so `form` is always oldest -> latest
-  const chronological = [...COMPLETED_JORNADAS].sort(
-    (a, b) => Number(a.number) - Number(b.number)
-  );
+  const chronological = jornadas
+    .filter((j) => j.status === 'completada')
+    .sort((a, b) => Number(a.number) - Number(b.number));
 
   for (const jornada of chronological) {
     if (jornada.mvpId) {
@@ -107,6 +123,16 @@ export function getBattlesForMc(mcId: McId): Battle[] {
     }
   }
   return Array.from(unique.values());
+}
+
+export function getBattleOutcomeForMc(battle: Battle, mcId: McId): FormResult | null {
+  if (battle.category !== 'liga' || !battle.result) return null;
+  if (battle.mcAId !== mcId && battle.mcBId !== mcId) return null;
+  const won = battle.result.winnerId === mcId;
+  if (won && !battle.result.hadReplica) return 'V';
+  if (won && battle.result.hadReplica) return 'VR';
+  if (!won && battle.result.hadReplica) return 'DR';
+  return 'D';
 }
 
 export function getTopBattles(limit = 6, excludeYoutubeId?: string): Battle[] {

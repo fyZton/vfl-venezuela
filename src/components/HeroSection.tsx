@@ -19,6 +19,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onPlayVideo }) => {
   const heroBattle = latestJornada.battles[0];
   const topBattles = getTopBattles(6, heroBattle?.youtubeId);
   const leader = OFFICIAL_STANDINGS[0];
+  const runnerUp = OFFICIAL_STANDINGS[1];
+  const isTiedAtTop = runnerUp && runnerUp.pts === leader.pts;
   const mvpName =
     OFFICIAL_STANDINGS.find((s) => s.mc.id === latestJornada.mvpId)?.mc.name ?? leader.mc.name;
 
@@ -67,9 +69,22 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onPlayVideo }) => {
                 MARACAY HIZO HISTORIA: RUMBO A LA JORNADA {NEXT_JORNADA?.number ?? '05'}
               </h1>
               <p className="mt-3 text-sm sm:text-[15px] text-[#404040] leading-relaxed max-w-2xl">
-                <strong className="text-[#191919]">{leader.mc.name}</strong> lidera en solitario con{' '}
-                {leader.pts} puntos tras llevarse el MVP en la {latestJornada.venue}, en una noche
-                coronada por el histórico Duelo de Canciones entre Gona y Reis Bélico.
+                {isTiedAtTop ? (
+                  <>
+                    <strong className="text-[#191919]">
+                      {leader.mc.name} y {runnerUp.mc.name}
+                    </strong>{' '}
+                    comparten la cima invictos con {leader.pts} puntos tras la {latestJornada.name}{' '}
+                    (MVP: {mvpName} en la {latestJornada.venue}), noche coronada por el Showcase de
+                    Gona y Reis Bélico.
+                  </>
+                ) : (
+                  <>
+                    <strong className="text-[#191919]">{leader.mc.name}</strong> lidera la tabla con{' '}
+                    {leader.pts} puntos tras la {latestJornada.name} en la {latestJornada.venue} (MVP:{' '}
+                    {mvpName}).
+                  </>
+                )}
               </p>
 
               <div className="mt-6 flex flex-wrap items-center gap-3">

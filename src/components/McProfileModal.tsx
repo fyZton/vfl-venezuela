@@ -1,11 +1,18 @@
 import React, { useMemo, useRef } from 'react';
-import { getBattlesForMc, getJornadaLabel, getStandingByMcId } from '../domain/standings';
+import {
+  LATEST_COMPLETED_JORNADA,
+  getBattleOutcomeForMc,
+  getBattlesForMc,
+  getJornadaLabel,
+  getStandingByMcId,
+} from '../domain/standings';
 import { useModalA11y } from '../hooks/useModalA11y';
 import { Battle, FormResult, McProfile } from '../types/vfl';
 import { YoutubeThumb } from './YoutubeThumb';
 
 interface McProfileModalProps {
   mc: McProfile | null;
+  isTopMost?: boolean;
   onClose: () => void;
   onPlayVideo: (video: { youtubeId: string; title: string; subtitle?: string; battle?: Battle }) => void;
 }
@@ -17,9 +24,14 @@ const FORM_STYLE: Record<FormResult, string> = {
   D: 'bg-rose-50 text-[#b30808] border-rose-200',
 };
 
-export const McProfileModal: React.FC<McProfileModalProps> = ({ mc, onClose, onPlayVideo }) => {
+export const McProfileModal: React.FC<McProfileModalProps> = ({
+  mc,
+  isTopMost = true,
+  onClose,
+  onPlayVideo,
+}) => {
   const dialogRef = useRef<HTMLDivElement>(null);
-  useModalA11y(Boolean(mc), onClose, dialogRef);
+  useModalA11y(Boolean(mc) && isTopMost, onClose, dialogRef);
 
   const mcBattles = useMemo(() => (mc ? getBattlesForMc(mc.id) : []), [mc]);
   const standing = useMemo(() => (mc ? getStandingByMcId(mc.id) : undefined), [mc]);
@@ -137,7 +149,7 @@ export const McProfileModal: React.FC<McProfileModalProps> = ({ mc, onClose, onP
 
               <div className="flex items-center justify-between gap-3">
                 <span className="text-xs font-semibold uppercase tracking-[0.05em] text-[#595959]">
-                  Racha Temporada 2 (J1 → J4)
+                  Racha Temporada 2 (J01 → J{LATEST_COMPLETED_JORNADA.number})
                 </span>
                 <div className="inline-flex items-center gap-1.5">
                   {standing.form.map((res, i) => (
@@ -159,33 +171,45 @@ export const McProfileModal: React.FC<McProfileModalProps> = ({ mc, onClose, onP
             </h4>
 
             <div className="divide-y divide-[#e5e5e5]">
-              {mcBattles.map((battle) => (
-                <button
-                  key={battle.id}
-                  type="button"
-                  onClick={() =>
-                    onPlayVideo({
-                      youtubeId: battle.youtubeId,
-                      title: battle.title,
-                      subtitle: `${getJornadaLabel(battle.jornadaId)} · ${battle.views} visualizaciones · ${battle.duration}`,
-                      battle,
-                    })
-                  }
-                  className="w-full min-h-[60px] py-3.5 flex items-center justify-between gap-4 text-left hover:bg-[#f5f5f5] transition-colors cursor-pointer group"
-                >
-                  <div className="min-w-0">
-                    <p className="font-condensed text-xl font-bold uppercase text-[#191919] group-hover:text-[#d20a0a] transition-colors truncate">
-                      {battle.mcA} vs. {battle.mcB}
-                    </p>
-                    <p className="text-xs text-[#595959]">
-                      {getJornadaLabel(battle.jornadaId)} · {battle.views} vistas · {battle.duration}
-                    </p>
-                  </div>
-                  <span className="shrink-0 font-condensed text-xs font-bold uppercase tracking-[0.06em] text-[#b30808]">
-                    <span aria-hidden="true">▶ </span>Ver
-                  </span>
-                </button>
-              ))}
+              {mcBattles.map((battle) => {
+                const outcome = getBattleOutcomeForMc(battle, mc.id);
+                return (
+                  <button
+                    key={battle.id}
+                    type="button"
+                    onClick={() =>
+                      onPlayVideo({
+                        youtubeId: battle.youtubeId,
+                        title: battle.title,
+                        subtitle: `${getJornadaLabel(battle.jornadaId)} · ${battle.views} visualizaciones · ${battle.duration}`,
+                        battle,
+                      })
+                    }
+                    className="w-full min-h-[60px] py-3.5 flex items-center justify-between gap-4 text-left hover:bg-[#f5f5f5] transition-colors cursor-pointer group"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <p className="font-condensed text-xl font-bold uppercase text-[#191919] group-hover:text-[#d20a0a] transition-colors truncate">
+                          {battle.mcA} vs. {battle.mcB}
+                        </p>
+                        {outcome && (
+                          <span
+                            className={`shrink-0 inline-flex h-5 min-w-[24px] items-center justify-center px-1 border text-[10px] font-semibold ${FORM_STYLE[outcome]}`}
+                          >
+                            {outcome}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-[#595959]">
+                        {getJornadaLabel(battle.jornadaId)} · {battle.views} vistas · {battle.duration}
+                      </p>
+                    </div>
+                    <span className="shrink-0 font-condensed text-xs font-bold uppercase tracking-[0.06em] text-[#b30808]">
+                      <span aria-hidden="true">▶ </span>Ver
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>

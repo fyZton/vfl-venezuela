@@ -23,9 +23,10 @@ export function App() {
   const [activeVideo, setActiveVideo] = useState<ActiveVideoState | null>(null);
   const [selectedMc, setSelectedMc] = useState<McProfile | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mediaKitOpen, setMediaKitOpen] = useState(false);
 
   // Centralized body scroll lock prevents modal/drawer race conditions
-  const hasOverlayOpen = Boolean(activeVideo || selectedMc || mobileMenuOpen);
+  const hasOverlayOpen = Boolean(activeVideo || selectedMc || mobileMenuOpen || mediaKitOpen);
   useEffect(() => {
     document.body.style.overflow = hasOverlayOpen ? 'hidden' : '';
     return () => {
@@ -46,7 +47,10 @@ export function App() {
   }, []);
 
   const nextBattle = useMemo(() => {
-    if (!activeVideo?.battle) return null;
+    if (!activeVideo) return null;
+    if (!activeVideo.battle) {
+      return ALL_BATTLES[0] ?? null;
+    }
     const sameJornada = ALL_BATTLES.filter((b) => b.jornadaId === activeVideo.battle!.jornadaId);
     const idx = sameJornada.findIndex((b) => b.youtubeId === activeVideo.youtubeId);
     if (idx >= 0 && idx + 1 < sameJornada.length) {
@@ -75,13 +79,14 @@ export function App() {
         <JornadasSection onPlayVideo={setActiveVideo} />
         <StandingsSection onSelectMc={setSelectedMc} />
         <McsSection onSelectMc={setSelectedMc} />
-        <TicketsSponsorsSection />
+        <TicketsSponsorsSection onMediaKitOpenChange={setMediaKitOpen} />
       </main>
 
       <Footer />
 
       <McProfileModal
         mc={selectedMc}
+        isTopMost={!activeVideo}
         onClose={handleCloseMc}
         onPlayVideo={setActiveVideo}
       />

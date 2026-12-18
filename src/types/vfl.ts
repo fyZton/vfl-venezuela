@@ -29,8 +29,8 @@ export interface Battle {
   title: string;
   mcA: string;
   mcB: string;
-  mcAId?: McId | 'kechu' | 'dafp' | 'alfabeto' | 'gocho-flow';
-  mcBId?: McId | 'kechu' | 'dafp' | 'alfabeto' | 'gocho-flow';
+  mcAId?: McId | (string & {});
+  mcBId?: McId | (string & {});
   views: string;
   viewsCount: number;
   duration: string;

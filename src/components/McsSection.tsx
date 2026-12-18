@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { LEGEND_MCS, OFFICIAL_MCS } from '../data/mcs';
-import { getStandingByMcId } from '../domain/standings';
+import { LEGEND_MCS } from '../data/mcs';
+import { OFFICIAL_STANDINGS, getStandingByMcId } from '../domain/standings';
 import { McProfile } from '../types/vfl';
 import { YoutubeThumb } from './YoutubeThumb';
 
@@ -10,7 +10,8 @@ interface McsSectionProps {
 
 export const McsSection: React.FC<McsSectionProps> = ({ onSelectMc }) => {
   const [filter, setFilter] = useState<'oficial' | 'leyenda'>('oficial');
-  const list: McProfile[] = filter === 'oficial' ? OFFICIAL_MCS : LEGEND_MCS;
+  const orderedOfficials: McProfile[] = OFFICIAL_STANDINGS.map((s) => s.mc);
+  const list: McProfile[] = filter === 'oficial' ? orderedOfficials : LEGEND_MCS;
 
   return (
     <section id="mcs" className="bg-[#141418] text-white">

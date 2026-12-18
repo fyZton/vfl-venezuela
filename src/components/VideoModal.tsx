@@ -24,7 +24,7 @@ export const VideoModal: React.FC<VideoModalProps> = ({
 
   const watchUrl = `https://www.youtube.com/watch?v=${video.youtubeId}`;
   const whatsappText = encodeURIComponent(
-    `Mira esta batalla de la Liga Freestyle Venezuela (VFL): ${video.title} ${watchUrl}`
+    `Mira "${video.title}" de la Liga Freestyle Venezuela (VFL): ${watchUrl} · Tabla y jornadas: https://fyzton.github.io/vfl-venezuela/`
   );
 
   return (
@@ -64,15 +64,16 @@ export const VideoModal: React.FC<VideoModalProps> = ({
           </button>
         </div>
 
-        {/* 16:9 Privacy-Enhanced YouTube Embed with Instant Poster Backdrop */}
+        {/* 16:9 Privacy-Enhanced YouTube Embed with Cached Card Poster Backdrop */}
         <div className="relative aspect-video bg-black">
           <YoutubeThumb
             youtubeId={video.youtubeId}
             alt=""
-            variant="hero"
+            variant="card"
             className="absolute inset-0 h-full w-full object-cover opacity-35 pointer-events-none"
           />
           <iframe
+            key={video.youtubeId}
             src={`https://www.youtube-nocookie.com/embed/${video.youtubeId}?autoplay=1&rel=0`}
             title={video.title}
             referrerPolicy="strict-origin-when-cross-origin"
