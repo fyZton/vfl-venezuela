@@ -13,20 +13,29 @@
   }
 
   body {
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   section[id] {
     scroll-margin-top: 72px;
   }
-}
 
-.font-condensed {
-  font-family: var(--font-condensed);
-}
+  :focus-visible {
+    outline: 2px solid #ff4d4d;
+    outline-offset: 2px;
+  }
 
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
 
 /* Signature combat-sports skewed accent bar */

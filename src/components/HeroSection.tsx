@@ -1,165 +1,153 @@
 import React from 'react';
-import { JORNADAS, VFL_LINKS } from '../data/jornadas';
+import { VFL_CHANNEL_METRICS, VFL_LINKS } from '../data/jornadas';
+import {
+  LATEST_COMPLETED_JORNADA,
+  NEXT_JORNADA,
+  OFFICIAL_STANDINGS,
+  getJornadaLabel,
+  getTopBattles,
+} from '../domain/standings';
+import { Battle } from '../types/vfl';
 import { YoutubeThumb } from './YoutubeThumb';
 
 interface HeroSectionProps {
-  onPlayVideo: (video: { youtubeId: string; title: string; subtitle?: string }) => void;
+  onPlayVideo: (video: { youtubeId: string; title: string; subtitle?: string; battle?: Battle }) => void;
 }
 
-const TOP_BATTLES = [
-  {
-    rank: 1,
-    tag: 'JORNADA 2 · 436K VISTAS',
-    title: 'LETRA VS SIPNO: LA BATALLA MÁS VISTA DE LA TEMPORADA 2',
-    youtubeId: 'TAcMcQBhLQY',
-    duration: '15:51',
-  },
-  {
-    rank: 2,
-    tag: 'JORNADA 3 · 392K VISTAS',
-    title: 'LETRA VS BROSS EN EL ANFITEATRO DEL SAMBIL CHACAO',
-    youtubeId: 'Bp4XTyBGXfE',
-    duration: '14:24',
-  },
-  {
-    rank: 3,
-    tag: 'EXHIBICIÓN · 286K VISTAS',
-    title: 'LANCER LIRICAL VS DAFP ENCIENDEN CARACAS EN LA J3',
-    youtubeId: 'lPgYllB2t0Y',
-    duration: '16:29',
-  },
-  {
-    rank: 4,
-    tag: 'DUELO HISTÓRICO · 261K VISTAS',
-    title: 'GONA VS REIS BÉLICO: 35 MINUTOS DE HISTORIA EN MARACAY',
-    youtubeId: 'YpmJ6lg_Ejg',
-    duration: '35:40',
-  },
-  {
-    rank: 5,
-    tag: 'JORNADA 1 · 183K VISTAS',
-    title: 'LETRA VS BLACKIT EN EL ARRANQUE DE TEATREX EL BOSQUE',
-    youtubeId: 'dyJSgJ1WFrc',
-    duration: '15:14',
-  },
-  {
-    rank: 6,
-    tag: 'JORNADA 1 · 155K VISTAS',
-    title: 'IMIGRANTE VS REILLY: CHOQUE DE ESCUELAS EN LA JORNADA 1',
-    youtubeId: '_hLlPKekV40',
-    duration: '18:18',
-  },
-];
-
 export const HeroSection: React.FC<HeroSectionProps> = ({ onPlayVideo }) => {
-  const latestJornada = JORNADAS[0];
+  const latestJornada = LATEST_COMPLETED_JORNADA;
+  const heroBattle = latestJornada.battles[0];
+  const topBattles = getTopBattles(6, heroBattle?.youtubeId);
+  const leader = OFFICIAL_STANDINGS[0];
+  const mvpName =
+    OFFICIAL_STANDINGS.find((s) => s.mc.id === latestJornada.mvpId)?.mc.name ?? leader.mc.name;
 
   return (
     <section id="inicio" className="bg-[#f5f5f5]">
-      {/* UFC-Style Asymmetric Hero + Dark Top Battles Rail */}
+      {/* Asymmetric Hero + Dark Top Battles Rail */}
       <div className="mx-auto max-w-[1360px] px-0 sm:px-6 lg:px-8 pt-0 sm:pt-6 pb-8 sm:pb-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 lg:gap-6 items-stretch">
-          {/* Left ~68%: Main Photo + Overlapping White Editorial Headline Card */}
+          {/* Left ~68%: Main Photo + Flush Editorial White Headline Card (Zero Overhang) */}
           <div className="lg:col-span-8 flex flex-col bg-[#ffffff]">
-            <div
-              onClick={() =>
-                onPlayVideo({
-                  youtubeId: 'YpmJ6lg_Ejg',
-                  title: 'GONA VS REIS BÉLICO | DUELO HISTÓRICO · JORNADA 4 MARACAY',
-                  subtitle: '261K visualizaciones · 35:40 · Concha Acústica de Maracay',
-                })
-              }
-              className="group relative aspect-[16/10] sm:aspect-[16/9] bg-black overflow-hidden cursor-pointer"
-            >
-              <YoutubeThumb
-                youtubeId="YpmJ6lg_Ejg"
-                alt="Gona vs Reis Bélico — Jornada 4 Maracay"
-                loading="eager"
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
-              <span className="absolute top-4 right-4 bg-black/85 text-white text-xs font-semibold px-2.5 py-1 tabular-nums">
-                ▶ 35:40
-              </span>
-            </div>
+            {heroBattle && (
+              <button
+                type="button"
+                onClick={() =>
+                  onPlayVideo({
+                    youtubeId: heroBattle.youtubeId,
+                    title: heroBattle.title,
+                    subtitle: `${heroBattle.views} visualizaciones · ${heroBattle.duration} · ${latestJornada.venue}`,
+                    battle: heroBattle,
+                  })
+                }
+                aria-label={`Reproducir ${heroBattle.title}`}
+                className="group relative block w-full aspect-[16/10] sm:aspect-[16/9] bg-black overflow-hidden cursor-pointer text-left"
+              >
+                <YoutubeThumb
+                  youtubeId={heroBattle.youtubeId}
+                  alt={heroBattle.title}
+                  variant="hero"
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+                <span className="absolute top-4 right-4 bg-black/85 text-white text-xs font-semibold px-2.5 py-1 tabular-nums">
+                  <span aria-hidden="true">▶ </span>
+                  {heroBattle.duration}
+                </span>
+              </button>
+            )}
 
-            {/* Overlapping White Card with Skewed Red Slash */}
-            <div className="relative bg-[#ffffff] px-5 sm:px-8 pt-6 pb-7 sm:-mt-12 sm:mr-10 z-10">
+            {/* Flush White Headline Card — Aligned 100% with Photo Edges */}
+            <div className="relative bg-[#ffffff] px-5 sm:px-8 pt-6 pb-7 sm:-mt-10 sm:mx-6 z-10 shadow-[0_-8px_24px_rgba(0,0,0,0.08)]">
               <div className="h-[5px] w-24 bg-[#d20a0a] vfl-slash mb-4" />
-              <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#737373]">
-                Liga Freestyle Venezuela · Temporada 2
+              <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#595959]">
+                Liga Freestyle Venezuela · {latestJornada.name} · Showcase Estelar
               </p>
-              <h1 className="mt-1.5 font-condensed text-4xl sm:text-[54px] font-bold uppercase leading-[0.96] tracking-[0.01em] text-[#191919]">
-                MARACAY HIZO HISTORIA: RUMBO A LA JORNADA 5
+              <h1 className="mt-1.5 font-condensed text-4xl sm:text-[52px] font-bold uppercase leading-[0.96] tracking-[0.01em] text-[#191919]">
+                MARACAY HIZO HISTORIA: RUMBO A LA JORNADA {NEXT_JORNADA?.number ?? '05'}
               </h1>
-              <p className="mt-3 text-sm sm:text-[15px] text-[#525252] leading-relaxed max-w-2xl">
-                Lou T se coronó MVP en la Concha Acústica para tomar la punta junto a Letra, mientras
-                Gona y Reis Bélico paralizaron a Venezuela en el duelo más esperado del año.
+              <p className="mt-3 text-sm sm:text-[15px] text-[#404040] leading-relaxed max-w-2xl">
+                <strong className="text-[#191919]">{leader.mc.name}</strong> lidera en solitario con{' '}
+                {leader.pts} puntos tras llevarse el MVP en la {latestJornada.venue}, en una noche
+                coronada por el histórico Duelo de Canciones entre Gona y Reis Bélico.
               </p>
 
               <div className="mt-6 flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() =>
-                    onPlayVideo({
-                      youtubeId: 'YpmJ6lg_Ejg',
-                      title: 'GONA VS REIS BÉLICO | DUELO HISTÓRICO · JORNADA 4',
-                      subtitle: '261K visualizaciones · 35:40',
-                    })
-                  }
-                  className="bg-[#191919] hover:bg-[#d20a0a] text-white font-condensed text-sm font-semibold uppercase tracking-[0.06em] px-6 py-3 transition-colors cursor-pointer"
-                >
-                  ▶ Ver duelo histórico
-                </button>
+                {heroBattle && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onPlayVideo({
+                        youtubeId: heroBattle.youtubeId,
+                        title: heroBattle.title,
+                        subtitle: `${heroBattle.views} visualizaciones · ${heroBattle.duration}`,
+                        battle: heroBattle,
+                      })
+                    }
+                    className="min-h-[44px] bg-[#191919] hover:bg-[#d20a0a] text-white font-condensed text-sm font-semibold uppercase tracking-[0.06em] px-6 py-3 transition-colors cursor-pointer"
+                  >
+                    <span aria-hidden="true">▶ </span>Ver Showcase J04
+                  </button>
+                )}
                 <a
-                  href={VFL_LINKS.goliiive}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="border-2 border-[#191919] hover:bg-[#191919] text-[#191919] hover:text-white font-condensed text-sm font-semibold uppercase tracking-[0.06em] px-6 py-2.5 transition-colors"
+                  href="#entradas"
+                  className="min-h-[44px] inline-flex items-center border-2 border-[#191919] hover:bg-[#191919] text-[#191919] hover:text-white font-condensed text-sm font-semibold uppercase tracking-[0.06em] px-6 py-2.5 transition-colors"
                 >
-                  Entradas en Goliiive
+                  Info de Entradas y Gira
                 </a>
               </div>
             </div>
           </div>
 
-          {/* Right ~32%: Matte Charcoal "TOP BATALLAS" Numbered Rail */}
+          {/* Right ~32%: Matte Charcoal "TOP BATALLAS" Numbered Rail (Derived, Zero Duplicates) */}
           <aside className="lg:col-span-4 bg-[#19191d] text-white p-6 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between pb-4 border-b border-[#d20a0a]">
                 <h2 className="font-condensed text-2xl font-bold uppercase tracking-[0.03em] text-white">
-                  TOP BATALLAS
+                  TOP BATALLAS T2
                 </h2>
-                <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-400">
-                  3.3M+ vistas
+                <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-300">
+                  Canal: {VFL_CHANNEL_METRICS.totalViewsLabel}
                 </span>
               </div>
 
-              <ol className="divide-y divide-[#d20a0a]/45">
-                {TOP_BATTLES.map((item) => (
-                  <li key={item.youtubeId}>
+              <ol className="divide-y divide-white/10">
+                {topBattles.map((item, idx) => (
+                  <li key={item.id}>
                     <button
                       type="button"
                       onClick={() =>
                         onPlayVideo({
                           youtubeId: item.youtubeId,
                           title: item.title,
-                          subtitle: `${item.tag} · Duración ${item.duration}`,
+                          subtitle: `${getJornadaLabel(item.jornadaId)} · ${item.views} vistas · ${item.duration}`,
+                          battle: item,
                         })
                       }
-                      className="w-full py-3.5 flex items-start gap-3.5 text-left group cursor-pointer"
+                      className="w-full min-h-[60px] py-3 flex items-start gap-3.5 text-left group cursor-pointer"
                     >
                       <span className="shrink-0 mt-0.5 h-7 w-7 bg-[#d20a0a] text-white font-condensed text-base font-bold flex items-center justify-center tabular-nums">
-                        {item.rank}
+                        {idx + 1}
                       </span>
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-zinc-400">
-                          {item.tag}
+                          {getJornadaLabel(item.jornadaId)} · {item.views} vistas
                         </span>
-                        <span className="mt-0.5 block font-condensed text-[16px] font-semibold uppercase leading-snug tracking-[0.02em] text-white group-hover:text-[#d20a0a] transition-colors">
-                          {item.title}
+                        <span className="mt-0.5 block font-condensed text-[17px] font-semibold uppercase leading-snug tracking-[0.02em] text-white group-hover:text-[#ff4d4d] transition-colors">
+                          {item.mcA} vs. {item.mcB}
                         </span>
+                        {item.note && (
+                          <span className="block text-xs text-zinc-400 mt-0.5 line-clamp-1">
+                            {item.note}
+                          </span>
+                        )}
                       </div>
+                      <span
+                        aria-hidden="true"
+                        className="shrink-0 self-center text-xs text-zinc-500 group-hover:text-white transition-colors"
+                      >
+                        ▶
+                      </span>
                     </button>
                   </li>
                 ))}
@@ -168,68 +156,72 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onPlayVideo }) => {
 
             <a
               href="#jornadas"
-              className="mt-4 pt-3 border-t border-white/10 block text-center font-condensed text-xs font-semibold uppercase tracking-[0.08em] text-zinc-300 hover:text-white transition-colors"
+              className="mt-4 pt-3 border-t border-white/10 min-h-[44px] flex items-center justify-center font-condensed text-xs font-semibold uppercase tracking-[0.08em] text-zinc-300 hover:text-white transition-colors"
             >
-              Ver todas las jornadas →
+              Ver todas las jornadas <span aria-hidden="true" className="ml-1">→</span>
             </a>
           </aside>
         </div>
       </div>
 
-      {/* UFC-Style 2-Column Dark Charcoal Event Bar: ACABA DE SUCEDER / PRÓXIMA FECHA */}
+      {/* 2-Column Dark Charcoal Event Bar: ÚLTIMA JORNADA / PRÓXIMA FECHA */}
       <div className="bg-[#1c1c20] text-white border-t border-white/10">
+        <h2 className="sr-only">Resumen de última jornada y próxima fecha</h2>
         <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-white/10">
             {/* Left: Last Completed Matchday */}
             <div className="py-7 md:pr-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
               <div className="space-y-1.5">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-400">
-                  Acaba de suceder
+                <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-300">
+                  Última jornada · {latestJornada.shortDate}
                 </span>
                 <h3 className="font-condensed text-3xl font-bold uppercase tracking-[0.02em] text-white leading-none">
-                  JORNADA 04 · MARACAY
+                  {latestJornada.name}
                 </h3>
-                <p className="text-sm text-zinc-400">
-                  Concha Acústica de Maracay · MVP: <span className="text-white font-medium">Lou T</span>
+                <p className="text-sm text-zinc-300">
+                  {latestJornada.venue} · MVP: <span className="text-white font-semibold">{mvpName}</span>
                 </p>
               </div>
 
-              <button
-                type="button"
-                onClick={() =>
-                  onPlayVideo({
-                    youtubeId: latestJornada.fullStreamYoutubeId!,
-                    title: 'Jornada 04 Completa · Concha Acústica de Maracay',
-                    subtitle: 'Transmisión Oficial · 3:18:55 · 85K vistas',
-                  })
-                }
-                className="shrink-0 border border-white/30 hover:bg-white hover:text-[#141418] text-white font-condensed text-xs font-semibold uppercase tracking-[0.06em] px-5 py-3 transition-colors cursor-pointer self-start sm:self-center"
-              >
-                ▶ Stream completo (3:18:55)
-              </button>
+              {latestJornada.fullStreamYoutubeId && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onPlayVideo({
+                      youtubeId: latestJornada.fullStreamYoutubeId!,
+                      title: `${latestJornada.name} · Transmisión Completa`,
+                      subtitle: `${latestJornada.venue} · ${latestJornada.fullStreamDuration} · ${latestJornada.fullStreamViews} vistas`,
+                    })
+                  }
+                  className="shrink-0 min-h-[44px] bg-white/12 hover:bg-white border border-white/50 text-white hover:text-[#141418] font-condensed text-xs font-semibold uppercase tracking-[0.06em] px-5 py-3 transition-colors cursor-pointer self-start sm:self-center"
+                >
+                  <span aria-hidden="true">▶ </span>Stream completo ({latestJornada.fullStreamDuration})
+                </button>
+              )}
             </div>
 
             {/* Right: Next Event */}
             <div className="py-7 md:pl-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
               <div className="space-y-1.5">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#d20a0a]">
-                  Próxima fecha
+                <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#ff4d4d]">
+                  Próxima fecha · {NEXT_JORNADA?.shortDate ?? 'Próximamente'}
                 </span>
                 <h3 className="font-condensed text-3xl font-bold uppercase tracking-[0.02em] text-white leading-none">
-                  JORNADA 05 · TEMPORADA 2
+                  JORNADA {NEXT_JORNADA?.number ?? '05'} · TEMPORADA 2
                 </h3>
-                <p className="text-sm text-zinc-400">
-                  Gira Nacional Venezuela · Boletos online y tiendas Jagi Caps
+                <p className="text-sm text-zinc-300">
+                  Anuncio oficial de sede y preventa vía Goliiive y tiendas Jagi Caps
                 </p>
               </div>
 
               <a
                 href={VFL_LINKS.goliiive}
                 target="_blank"
-                rel="noreferrer"
-                className="shrink-0 bg-white hover:bg-[#d20a0a] text-[#141418] hover:text-white font-condensed text-xs font-semibold uppercase tracking-[0.06em] px-5 py-3 transition-colors self-start sm:self-center"
+                rel="noopener"
+                className="shrink-0 min-h-[44px] inline-flex items-center bg-white hover:bg-[#d20a0a] text-[#141418] hover:text-white font-condensed text-xs font-semibold uppercase tracking-[0.06em] px-5 py-3 transition-colors self-start sm:self-center"
               >
-                Entradas Goliiive
+                Eventos en Goliiive
+                <span className="sr-only"> (abre en nueva pestaña)</span>
               </a>
             </div>
           </div>

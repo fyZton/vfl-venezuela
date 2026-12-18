@@ -1,5 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <rect width="64" height="64" fill="#141418"/>
-  <text x="32" y="42" text-anchor="middle" fill="#FFFFFF" font-family="Arial Black, Impact, sans-serif" font-style="italic" font-weight="900" font-size="27">VFL</text>
-  <polygon points="14,48 50,48 47,53 11,53" fill="#d20a0a"/>
+  <!-- Geometric VFL Vector Paths (Zero OS Font Dependency) -->
+  <path d="M9 17H15.2L18.4 33.8L22.2 17H28.1L21.3 43H15.1L9 17Z" fill="#FFFFFF"/>
+  <path d="M30.2 17H43.4V22.4H35.8V27.6H42.2V32.8H35.8V43H30.2V17Z" fill="#FFFFFF"/>
+  <path d="M45.6 17H51.2V37.6H57V43H45.6V17Z" fill="#FFFFFF"/>
+  <!-- Skewed Crimson Slash -->
+  <polygon points="11,48 55,48 52,53.5 8,53.5" fill="#d20a0a"/>
 </svg>

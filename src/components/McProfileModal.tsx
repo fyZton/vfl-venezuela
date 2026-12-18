@@ -1,39 +1,28 @@
-import React, { useEffect, useMemo } from 'react';
-import { McProfile } from '../types/vfl';
-import { ALL_BATTLES, EXHIBITION_BATTLES } from '../data/jornadas';
+import React, { useMemo, useRef } from 'react';
+import { getBattlesForMc, getJornadaLabel, getStandingByMcId } from '../domain/standings';
+import { useModalA11y } from '../hooks/useModalA11y';
+import { Battle, FormResult, McProfile } from '../types/vfl';
 import { YoutubeThumb } from './YoutubeThumb';
 
 interface McProfileModalProps {
   mc: McProfile | null;
   onClose: () => void;
-  onPlayVideo: (video: { youtubeId: string; title: string; subtitle?: string }) => void;
+  onPlayVideo: (video: { youtubeId: string; title: string; subtitle?: string; battle?: Battle }) => void;
 }
 
-export const McProfileModal: React.FC<McProfileModalProps> = ({ mc, onClose, onPlayVideo }) => {
-  useEffect(() => {
-    if (!mc) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', onKey);
-    return () => {
-      document.body.style.overflow = '';
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [mc, onClose]);
+const FORM_STYLE: Record<FormResult, string> = {
+  V: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+  VR: 'bg-sky-50 text-sky-800 border-sky-200',
+  DR: 'bg-amber-50 text-amber-800 border-amber-200',
+  D: 'bg-rose-50 text-[#b30808] border-rose-200',
+};
 
-  const mcBattles = useMemo(() => {
-    if (!mc) return [];
-    const normalized = mc.name.toLowerCase();
-    const unique = new Map<string, (typeof ALL_BATTLES)[number]>();
-    [...ALL_BATTLES, ...EXHIBITION_BATTLES].forEach((b) => {
-      if (b.mcA.toLowerCase() === normalized || b.mcB.toLowerCase() === normalized) {
-        unique.set(b.youtubeId, b);
-      }
-    });
-    return Array.from(unique.values());
-  }, [mc]);
+export const McProfileModal: React.FC<McProfileModalProps> = ({ mc, onClose, onPlayVideo }) => {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalA11y(Boolean(mc), onClose, dialogRef);
+
+  const mcBattles = useMemo(() => (mc ? getBattlesForMc(mc.id) : []), [mc]);
+  const standing = useMemo(() => (mc ? getStandingByMcId(mc.id) : undefined), [mc]);
 
   if (!mc) return null;
 
@@ -43,75 +32,123 @@ export const McProfileModal: React.FC<McProfileModalProps> = ({ mc, onClose, onP
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label={`Perfil de ${mc.name}`}
+      aria-labelledby="mc-modal-title"
     >
       <div
-        className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-[#ffffff] text-[#191919] shadow-2xl"
+        ref={dialogRef}
+        tabIndex={-1}
+        className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-[#ffffff] text-[#191919] shadow-2xl outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Dark Header */}
-        <div className="bg-[#141418] text-white px-5 py-4 flex items-center justify-between">
-          <div>
-            <span className="text-xs font-semibold uppercase tracking-[0.06em] text-[#d20a0a]">
-              {mc.rank ? `Posición #${mc.rank} · ${mc.state}` : `Invitado · ${mc.state}`}
+        <div className="bg-[#141418] text-white px-5 py-4 flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <span className="block text-xs font-semibold uppercase tracking-[0.06em] text-[#ff4d4d]">
+              {standing
+                ? `Posición #${standing.officialRank} · ${mc.state}`
+                : `Invitado Estelar · ${mc.state}`}
             </span>
-            <h3 className="font-condensed text-3xl sm:text-4xl font-bold uppercase leading-none mt-0.5">
+            <h3
+              id="mc-modal-title"
+              className="font-condensed text-3xl sm:text-4xl font-bold uppercase leading-none mt-0.5 truncate"
+            >
               {mc.name}
             </h3>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Cerrar ficha"
-            className="bg-white/10 hover:bg-[#d20a0a] px-3.5 py-1.5 font-condensed text-xs font-semibold uppercase tracking-[0.06em] text-white transition-colors cursor-pointer"
+            aria-label="Cerrar ficha de MC"
+            className="shrink-0 min-h-[44px] min-w-[44px] bg-white/12 hover:bg-[#d20a0a] px-4 font-condensed text-xs font-semibold uppercase tracking-[0.06em] text-white transition-colors cursor-pointer"
           >
-            Cerrar ✕
+            Cerrar <span aria-hidden="true">✕</span>
           </button>
         </div>
 
-        {/* Photo Banner */}
+        {/* Focused Stage Banner */}
         <div className="relative aspect-[16/8] bg-black overflow-hidden">
           <YoutubeThumb
             youtubeId={mc.accentYoutubeId}
             alt={mc.name}
-            className={`h-full w-full object-cover ${mc.thumbPosition || 'object-center'}`}
+            variant="card"
+            className={`h-full w-full object-cover ${mc.thumbPosition || 'object-center'} scale-[1.08]`}
           />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
           {mc.isChampion && (
             <span className="absolute top-3 left-3 bg-[#d20a0a] text-white font-condensed text-xs font-semibold uppercase tracking-[0.06em] px-2.5 py-1">
               Campeón Defensor Temporada 1
             </span>
           )}
+          <p className="absolute bottom-3 left-4 right-4 text-xs sm:text-sm font-medium text-white/95">
+            {mc.tagline}
+          </p>
         </div>
 
-        {/* Details & Battles */}
+        {/* Details, Styles, Stats, Form & Playable Battles */}
         <div className="p-5 sm:p-6 space-y-6">
-          <p className="text-sm text-[#404040] leading-relaxed">{mc.bio}</p>
+          <div className="space-y-3">
+            <p className="text-sm text-[#404040] leading-relaxed">{mc.bio}</p>
+            <div className="flex flex-wrap gap-2">
+              {mc.styles.map((style) => (
+                <span
+                  key={style}
+                  className="bg-[#f3f3f5] border border-[#e2e2e6] px-2.5 py-1 font-condensed text-xs font-semibold uppercase tracking-[0.05em] text-[#191919]"
+                >
+                  {style}
+                </span>
+              ))}
+            </div>
+          </div>
 
-          {mc.stats && (
-            <div className="grid grid-cols-4 divide-x divide-[#e5e5e5] border-y border-[#e5e5e5] py-3.5 text-center">
-              <div>
-                <div className="font-condensed text-2xl sm:text-3xl font-bold text-[#191919] tabular-nums">
-                  {mc.stats.pts}
+          {standing && (
+            <div className="space-y-3">
+              <div className="grid grid-cols-5 divide-x divide-[#e5e5e5] border-y border-[#e5e5e5] py-3.5 text-center">
+                <div>
+                  <div className="font-condensed text-2xl sm:text-3xl font-bold text-[#191919] tabular-nums">
+                    {standing.pj}
+                  </div>
+                  <div className="text-[11px] font-semibold uppercase text-[#595959]">PJ</div>
                 </div>
-                <div className="text-[11px] font-semibold uppercase text-[#737373]">PTS</div>
+                <div>
+                  <div className="font-condensed text-2xl sm:text-3xl font-bold text-[#191919] tabular-nums">
+                    {standing.pts}
+                  </div>
+                  <div className="text-[11px] font-semibold uppercase text-[#595959]">PTS</div>
+                </div>
+                <div>
+                  <div className="font-condensed text-2xl sm:text-3xl font-bold text-[#191919] tabular-nums">
+                    {standing.ptb.toFixed(1)}
+                  </div>
+                  <div className="text-[11px] font-semibold uppercase text-[#595959]">PTB</div>
+                </div>
+                <div>
+                  <div className="font-condensed text-2xl sm:text-3xl font-bold text-[#191919] tabular-nums">
+                    {standing.v + standing.vr}-{standing.dr + standing.d}
+                  </div>
+                  <div className="text-[11px] font-semibold uppercase text-[#595959]">G-P</div>
+                </div>
+                <div>
+                  <div className="font-condensed text-2xl sm:text-3xl font-bold text-[#b30808] tabular-nums">
+                    {standing.mvp}
+                  </div>
+                  <div className="text-[11px] font-semibold uppercase text-[#595959]">MVP</div>
+                </div>
               </div>
-              <div>
-                <div className="font-condensed text-2xl sm:text-3xl font-bold text-[#191919] tabular-nums">
-                  {mc.stats.ptb.toFixed(1)}
+
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-xs font-semibold uppercase tracking-[0.05em] text-[#595959]">
+                  Racha Temporada 2 (J1 → J4)
+                </span>
+                <div className="inline-flex items-center gap-1.5">
+                  {standing.form.map((res, i) => (
+                    <span
+                      key={i}
+                      className={`inline-flex h-6 min-w-[28px] items-center justify-center px-1.5 border text-xs font-semibold ${FORM_STYLE[res]}`}
+                    >
+                      {res}
+                    </span>
+                  ))}
                 </div>
-                <div className="text-[11px] font-semibold uppercase text-[#737373]">PTB</div>
-              </div>
-              <div>
-                <div className="font-condensed text-2xl sm:text-3xl font-bold text-[#191919] tabular-nums">
-                  {mc.stats.v}/{mc.stats.vr}
-                </div>
-                <div className="text-[11px] font-semibold uppercase text-[#737373]">V / VR</div>
-              </div>
-              <div>
-                <div className="font-condensed text-2xl sm:text-3xl font-bold text-[#d20a0a] tabular-nums">
-                  {mc.stats.mvp}
-                </div>
-                <div className="text-[11px] font-semibold uppercase text-[#737373]">MVP</div>
               </div>
             </div>
           )}
@@ -126,26 +163,26 @@ export const McProfileModal: React.FC<McProfileModalProps> = ({ mc, onClose, onP
                 <button
                   key={battle.id}
                   type="button"
-                  onClick={() => {
-                    onClose();
+                  onClick={() =>
                     onPlayVideo({
                       youtubeId: battle.youtubeId,
                       title: battle.title,
-                      subtitle: `${battle.views} visualizaciones · ${battle.duration}`,
-                    });
-                  }}
-                  className="w-full py-3.5 flex items-center justify-between gap-4 text-left hover:bg-[#f5f5f5] transition-colors cursor-pointer group"
+                      subtitle: `${getJornadaLabel(battle.jornadaId)} · ${battle.views} visualizaciones · ${battle.duration}`,
+                      battle,
+                    })
+                  }
+                  className="w-full min-h-[60px] py-3.5 flex items-center justify-between gap-4 text-left hover:bg-[#f5f5f5] transition-colors cursor-pointer group"
                 >
                   <div className="min-w-0">
                     <p className="font-condensed text-xl font-bold uppercase text-[#191919] group-hover:text-[#d20a0a] transition-colors truncate">
                       {battle.mcA} vs. {battle.mcB}
                     </p>
-                    <p className="text-xs text-[#737373]">
-                      {battle.jornadaId.toUpperCase()} · {battle.views} vistas · {battle.duration}
+                    <p className="text-xs text-[#595959]">
+                      {getJornadaLabel(battle.jornadaId)} · {battle.views} vistas · {battle.duration}
                     </p>
                   </div>
-                  <span className="shrink-0 font-condensed text-xs font-bold uppercase tracking-[0.06em] text-[#d20a0a]">
-                    ▶ Ver
+                  <span className="shrink-0 font-condensed text-xs font-bold uppercase tracking-[0.06em] text-[#b30808]">
+                    <span aria-hidden="true">▶ </span>Ver
                   </span>
                 </button>
               ))}

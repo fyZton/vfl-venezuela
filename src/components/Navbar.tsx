@@ -1,22 +1,31 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { VflLogo } from './VflLogo';
 import { VFL_LINKS } from '../data/jornadas';
+import { useActiveSection } from '../hooks/useActiveSection';
+
+const SECTION_IDS = ['inicio', 'jornadas', 'clasificacion', 'mcs', 'entradas'];
 
 const LEFT_LINKS = [
-  { label: 'Jornadas', href: '#jornadas' },
-  { label: 'Clasificación', href: '#clasificacion' },
-  { label: 'MCs', href: '#mcs' },
+  { id: 'jornadas', label: 'Jornadas', href: '#jornadas' },
+  { id: 'clasificacion', label: 'Clasificación', href: '#clasificacion' },
+  { id: 'mcs', label: 'MCs', href: '#mcs' },
 ];
 
 const RIGHT_LINKS = [
-  { label: 'YouTube', href: VFL_LINKS.youtube, external: true },
-  { label: 'Instagram', href: VFL_LINKS.instagram, external: true },
-  { label: 'Entradas', href: '#entradas', external: false },
+  { id: 'entradas', label: 'Gira y Sponsors', href: '#entradas', external: false },
+  { id: 'youtube', label: 'YouTube', href: VFL_LINKS.youtube, external: true },
+  { id: 'instagram', label: 'Instagram', href: VFL_LINKS.instagram, external: true },
 ];
 
-export const Navbar: React.FC = () => {
+interface NavbarProps {
+  onMenuOpenChange?: (open: boolean) => void;
+}
+
+export const Navbar: React.FC<NavbarProps> = ({ onMenuOpenChange }) => {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const activeSection = useActiveSection(SECTION_IDS);
+  const menuBtnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 36);
@@ -25,11 +34,17 @@ export const Navbar: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    document.body.style.overflow = menuOpen ? 'hidden' : '';
-    return () => {
-      document.body.style.overflow = '';
+    onMenuOpenChange?.(menuOpen);
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+        menuBtnRef.current?.focus();
+      }
     };
-  }, [menuOpen]);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menuOpen, onMenuOpenChange]);
 
   return (
     <>
@@ -44,26 +59,43 @@ export const Navbar: React.FC = () => {
           {/* Left Navigation (Desktop) / Menu Trigger (Mobile) */}
           <div className="flex items-center">
             <button
+              ref={menuBtnRef}
               type="button"
               onClick={() => setMenuOpen((prev) => !prev)}
-              aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
-              className="md:hidden font-condensed text-sm font-semibold uppercase tracking-[0.06em] py-2 pr-3 cursor-pointer"
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu-drawer"
+              aria-label={menuOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'}
+              className="md:hidden min-h-[44px] min-w-[44px] inline-flex items-center font-condensed text-sm font-semibold uppercase tracking-[0.06em] pr-3 cursor-pointer"
             >
-              {menuOpen ? 'Cerrar ✕' : 'Menú'}
+              {menuOpen ? (
+                <>
+                  Cerrar <span aria-hidden="true" className="ml-1">✕</span>
+                </>
+              ) : (
+                'Menú'
+              )}
             </button>
 
             <nav className="hidden md:flex items-center gap-7" aria-label="Secciones principales">
-              {LEFT_LINKS.map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  className={`font-condensed text-[15px] font-semibold uppercase tracking-[0.04em] transition-colors relative py-1 hover:text-[#d20a0a] ${
-                    scrolled ? 'text-white' : 'text-[#191919]'
-                  }`}
-                >
-                  {item.label}
-                </a>
-              ))}
+              {LEFT_LINKS.map((item) => {
+                const isActive = activeSection === item.id;
+                return (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    aria-current={isActive ? 'location' : undefined}
+                    className={`font-condensed text-[15px] font-semibold uppercase tracking-[0.04em] transition-colors py-2 border-b-2 ${
+                      isActive
+                        ? 'border-[#d20a0a] text-[#d20a0a]'
+                        : scrolled
+                          ? 'border-transparent text-white hover:text-[#ff4d4d]'
+                          : 'border-transparent text-[#191919] hover:text-[#d20a0a]'
+                    }`}
+                  >
+                    {item.label}
+                  </a>
+                );
+              })}
             </nav>
           </div>
 
@@ -74,31 +106,41 @@ export const Navbar: React.FC = () => {
             </a>
           </div>
 
-          {/* Right Links / Ticket CTA */}
-          <div className="flex items-center justify-end gap-6">
-            <nav className="hidden md:flex items-center gap-7" aria-label="Redes y entradas">
-              {RIGHT_LINKS.map((item) => (
-                <a
-                  key={item.label}
-                  href={item.href}
-                  target={item.external ? '_blank' : undefined}
-                  rel={item.external ? 'noreferrer' : undefined}
-                  className={`font-condensed text-[15px] font-semibold uppercase tracking-[0.04em] transition-colors hover:text-[#d20a0a] ${
-                    scrolled ? 'text-white' : 'text-[#191919]'
-                  }`}
-                >
-                  {item.label}
-                </a>
-              ))}
+          {/* Right Links / Unified Entradas CTA */}
+          <div className="flex items-center justify-end gap-5 lg:gap-6">
+            <nav className="hidden md:flex items-center gap-6" aria-label="Gira y redes oficiales">
+              {RIGHT_LINKS.map((item) => {
+                const isActive = !item.external && activeSection === item.id;
+                return (
+                  <a
+                    key={item.label}
+                    href={item.href}
+                    target={item.external ? '_blank' : undefined}
+                    rel={item.external ? 'noopener' : undefined}
+                    aria-current={isActive ? 'location' : undefined}
+                    className={`font-condensed text-[15px] font-semibold uppercase tracking-[0.04em] transition-colors py-2 border-b-2 ${
+                      isActive
+                        ? 'border-[#d20a0a] text-[#d20a0a]'
+                        : scrolled
+                          ? 'border-transparent text-white hover:text-[#ff4d4d]'
+                          : 'border-transparent text-[#191919] hover:text-[#d20a0a]'
+                    }`}
+                  >
+                    {item.label}
+                    {item.external && <span className="sr-only"> (abre en nueva pestaña)</span>}
+                  </a>
+                );
+              })}
             </nav>
 
             <a
               href={VFL_LINKS.goliiive}
               target="_blank"
-              rel="noreferrer"
-              className="bg-[#d20a0a] hover:bg-[#b30808] text-white font-condensed text-xs sm:text-[13px] font-semibold uppercase tracking-[0.06em] px-3.5 sm:px-4 py-2 transition-colors"
+              rel="noopener"
+              className="min-h-[40px] sm:min-h-[42px] inline-flex items-center bg-[#d20a0a] hover:bg-[#b30808] text-white font-condensed text-xs sm:text-[13px] font-semibold uppercase tracking-[0.06em] px-4 transition-colors"
             >
-              Boletos
+              Entradas
+              <span className="sr-only"> en Goliiive (abre en nueva pestaña)</span>
             </a>
           </div>
         </div>
@@ -106,40 +148,56 @@ export const Navbar: React.FC = () => {
 
       {/* Mobile Navigation Drawer */}
       {menuOpen && (
-        <div className="fixed inset-0 top-16 z-50 bg-[#141418] text-white flex flex-col justify-between p-6 md:hidden">
-          <nav className="flex flex-col divide-y divide-white/10">
+        <div
+          id="mobile-menu-drawer"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menú de navegación móvil"
+          className="fixed inset-0 top-16 sm:top-[72px] z-50 bg-[#141418] text-white flex flex-col justify-between p-6 md:hidden"
+        >
+          <nav aria-label="Navegación móvil" className="flex flex-col divide-y divide-white/10">
             {[
               { label: 'Inicio', href: '#inicio' },
               { label: 'Jornadas Temporada 2', href: '#jornadas' },
-              { label: 'Clasificación', href: '#clasificacion' },
+              { label: 'Clasificación Oficial', href: '#clasificacion' },
               { label: 'Roster de MCs', href: '#mcs' },
-              { label: 'Entradas y Gira', href: '#entradas' },
+              { label: 'Entradas, Gira y Sponsors', href: '#entradas' },
             ].map((item) => (
               <a
                 key={item.href}
                 href={item.href}
                 onClick={() => setMenuOpen(false)}
-                className="py-4 font-condensed text-2xl font-semibold uppercase tracking-[0.03em] text-white active:text-[#d20a0a]"
+                className="min-h-[56px] flex items-center font-condensed text-2xl font-semibold uppercase tracking-[0.03em] text-white active:text-[#ff4d4d]"
               >
                 {item.label}
               </a>
             ))}
           </nav>
 
-          <div className="space-y-3 pt-6 border-t border-white/10">
+          <div className="space-y-4 pt-6 border-t border-white/10">
             <a
               href={VFL_LINKS.goliiive}
               target="_blank"
-              rel="noreferrer"
-              className="block w-full bg-[#d20a0a] py-3.5 text-center font-condensed text-base font-semibold uppercase tracking-[0.06em] text-white"
+              rel="noopener"
+              className="min-h-[48px] flex items-center justify-center w-full bg-[#d20a0a] font-condensed text-base font-semibold uppercase tracking-[0.06em] text-white"
             >
-              Comprar boletos en Goliiive
+              Ver entradas en Goliiive
             </a>
-            <div className="flex items-center justify-center gap-6 pt-2 text-sm text-zinc-400">
-              <a href={VFL_LINKS.youtube} target="_blank" rel="noreferrer" className="hover:text-white">
+            <div className="flex items-center justify-center gap-6 text-sm text-zinc-300">
+              <a
+                href={VFL_LINKS.youtube}
+                target="_blank"
+                rel="noopener"
+                className="min-h-[44px] inline-flex items-center px-3 hover:text-white"
+              >
                 YouTube
               </a>
-              <a href={VFL_LINKS.instagram} target="_blank" rel="noreferrer" className="hover:text-white">
+              <a
+                href={VFL_LINKS.instagram}
+                target="_blank"
+                rel="noopener"
+                className="min-h-[44px] inline-flex items-center px-3 hover:text-white"
+              >
                 Instagram
               </a>
             </div>
