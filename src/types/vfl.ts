@@ -17,7 +17,7 @@ export type GuestMcId = 'gona' | 'reis-belico' | 'lancer-lirical' | 'chang';
 export type McId = OfficialMcId | GuestMcId;
 
 export interface LeagueBattleResult {
-  winnerId: OfficialMcId | 'kechu';
+  winnerId: OfficialMcId | (string & {});
   hadReplica: boolean;
   ptbA: number;
   ptbB: number;
@@ -40,6 +40,13 @@ export interface Battle {
   result?: LeagueBattleResult;
 }
 
+export interface ActiveVideoState {
+  youtubeId: string;
+  title: string;
+  subtitle?: string;
+  battle?: Battle;
+}
+
 export interface Jornada {
   id: string;
   number: string;
@@ -58,6 +65,20 @@ export interface Jornada {
 }
 
 export type FormResult = 'V' | 'VR' | 'DR' | 'D';
+
+export const FORM_LABELS: Record<FormResult, string> = {
+  V: 'Victoria directa (3 pts)',
+  VR: 'Victoria tras réplica (2 pts)',
+  DR: 'Derrota tras réplica (1 pt)',
+  D: 'Derrota directa (0 pts)',
+};
+
+export const FORM_BADGE_CLASS: Record<FormResult, string> = {
+  V: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+  VR: 'bg-sky-50 text-sky-800 border-sky-200',
+  DR: 'bg-amber-50 text-amber-800 border-amber-200',
+  D: 'bg-rose-50 text-[#b30808] border-rose-200',
+};
 
 interface BaseMcProfile {
   id: McId;

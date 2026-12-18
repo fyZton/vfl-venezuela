@@ -1,4 +1,4 @@
-import { ALL_BATTLES, ARCHIVE_BATTLES, JORNADAS } from '../data/jornadas';
+import { ALL_BATTLES, ARCHIVE_BATTLES, JORNADAS, VFL_CHANNEL_METRICS } from '../data/jornadas';
 import { OFFICIAL_MCS } from '../data/mcs';
 import {
   Battle,
@@ -10,19 +10,26 @@ import {
   OfficialMcProfile,
 } from '../types/vfl';
 
-export const COMPLETED_JORNADAS: Jornada[] = JORNADAS.filter(
-  (j) => j.status === 'completada'
-).sort((a, b) => Number(b.number) - Number(a.number));
+export function getCompletedJornadas(jornadas: Jornada[] = JORNADAS): Jornada[] {
+  return jornadas
+    .filter((j) => j.status === 'completada')
+    .sort((a, b) => Number(b.number) - Number(a.number));
+}
 
+export function getNextJornada(jornadas: Jornada[] = JORNADAS): Jornada | undefined {
+  return jornadas
+    .filter((j) => j.status === 'proxima')
+    .sort((a, b) => Number(a.number) - Number(b.number))[0];
+}
+
+export function getTourJornadas(jornadas: Jornada[] = JORNADAS): Jornada[] {
+  return [...jornadas].sort((a, b) => Number(a.number) - Number(b.number));
+}
+
+export const COMPLETED_JORNADAS: Jornada[] = getCompletedJornadas();
 export const LATEST_COMPLETED_JORNADA: Jornada = COMPLETED_JORNADAS[0];
-
-export const NEXT_JORNADA: Jornada | undefined = JORNADAS.filter(
-  (j) => j.status === 'proxima'
-).sort((a, b) => Number(a.number) - Number(b.number))[0];
-
-export const TOUR_JORNADAS: Jornada[] = [...JORNADAS].sort(
-  (a, b) => Number(a.number) - Number(b.number)
-);
+export const NEXT_JORNADA: Jornada | undefined = getNextJornada();
+export const TOUR_JORNADAS: Jornada[] = getTourJornadas();
 
 export function computeStandings(
   jornadas: Jornada[] = JORNADAS,
@@ -142,9 +149,23 @@ export function getTopBattles(limit = 6, excludeYoutubeId?: string): Battle[] {
     .slice(0, limit);
 }
 
-export function getJornadaLabel(jornadaId: string): string {
-  const j = JORNADAS.find((item) => item.id === jornadaId);
+export function getJornadaLabel(jornadaId: string, jornadas: Jornada[] = JORNADAS): string {
+  const j = jornadas.find((item) => item.id === jornadaId);
   if (j) return `Jornada ${j.number}`;
   if (jornadaId === 't1') return 'Temporada 1';
   return jornadaId.toUpperCase();
+}
+
+export function getSponsorKpis() {
+  const topBattle = getTopBattles(1)[0];
+  const count = COMPLETED_JORNADAS.length;
+  return [
+    { value: VFL_CHANNEL_METRICS.totalViewsLabel, label: 'Vistas acumuladas en YouTube' },
+    { value: `${VFL_CHANNEL_METRICS.subscribersLabel}+`, label: 'Suscriptores orgánicos' },
+    { value: `${topBattle?.views ?? '436K'}+`, label: 'Récord en una batalla T2' },
+    {
+      value: `${count} ${count === 1 ? 'Jornada' : 'Jornadas'}`,
+      label: 'Disputadas en Temporada 2',
+    },
+  ];
 }

@@ -1,6 +1,7 @@
 import { Battle, Jornada } from '../types/vfl';
 
 export const VFL_LINKS = {
+  site: 'https://fyzton.github.io/vfl-venezuela/',
   youtube: 'https://www.youtube.com/@LigaFreestyleVenezuela',
   youtubeSubscribe: 'https://www.youtube.com/@LigaFreestyleVenezuela?sub_confirmation=1',
   instagram: 'https://www.instagram.com/ligafreestylevenezuela/',
@@ -10,8 +11,6 @@ export const VFL_LINKS = {
 export const VFL_CHANNEL_METRICS = {
   totalViewsLabel: '3.3M+',
   subscribersLabel: '23.1K',
-  videosLabel: '137+',
-  citiesLabel: 'Caracas · Maracay · Gira Nacional',
 };
 
 export const JORNADAS: Jornada[] = [
@@ -478,7 +477,10 @@ export const ARCHIVE_BATTLES: Battle[] = [
   },
 ];
 
-export const ALL_BATTLES: Battle[] = JORNADAS.flatMap((j) => j.battles);
+export const ALL_BATTLES: Battle[] = [...JORNADAS]
+  .filter((j) => j.status === 'completada')
+  .sort((a, b) => Number(b.number) - Number(a.number))
+  .flatMap((j) => j.battles);
 
 export const SPECIAL_BATTLES: Battle[] = [
   ...ALL_BATTLES.filter((b) => b.category !== 'liga'),

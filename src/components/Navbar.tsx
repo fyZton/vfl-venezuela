@@ -37,6 +37,17 @@ export const Navbar: React.FC<NavbarProps> = ({ onMenuOpenChange }) => {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  // Prevent scroll lock from getting trapped if viewport resizes from mobile to desktop while drawer is open
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(min-width: 768px)');
+    const onMatch = (e: MediaQueryListEvent) => {
+      if (e.matches) setMenuOpen(false);
+    };
+    mq.addEventListener('change', onMatch);
+    return () => mq.removeEventListener('change', onMatch);
+  }, []);
+
   useEffect(() => {
     onMenuOpenChange?.(menuOpen);
   }, [menuOpen, onMenuOpenChange]);
@@ -46,7 +57,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onMenuOpenChange }) => {
       <header
         className={`sticky top-0 z-40 transition-colors duration-200 border-b ${
           scrolled
-            ? 'bg-[#000000] text-white border-white/10 shadow-lg'
+            ? 'vfl-dark bg-[#000000] text-white border-white/10 shadow-lg'
             : 'bg-[#ffffff] text-[#191919] border-black/10'
         }`}
       >
@@ -78,7 +89,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onMenuOpenChange }) => {
                     key={item.href}
                     href={item.href}
                     aria-current={isActive ? 'location' : undefined}
-                    className={`font-condensed text-[15px] font-semibold uppercase tracking-[0.04em] transition-colors py-2 border-b-2 ${
+                    className={`min-h-[44px] inline-flex items-center font-condensed text-[15px] font-semibold uppercase tracking-[0.04em] transition-colors border-b-2 ${
                       isActive
                         ? scrolled
                           ? 'border-[#d20a0a] text-[#ff4d4d]'
@@ -114,7 +125,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onMenuOpenChange }) => {
                     target={item.external ? '_blank' : undefined}
                     rel={item.external ? 'noopener' : undefined}
                     aria-current={isActive ? 'location' : undefined}
-                    className={`font-condensed text-[15px] font-semibold uppercase tracking-[0.04em] transition-colors py-2 border-b-2 ${
+                    className={`min-h-[44px] inline-flex items-center font-condensed text-[15px] font-semibold uppercase tracking-[0.04em] transition-colors border-b-2 ${
                       isActive
                         ? scrolled
                           ? 'border-[#d20a0a] text-[#ff4d4d]'
@@ -134,7 +145,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onMenuOpenChange }) => {
             {NEXT_JORNADA?.status === 'proxima' ? (
               <a
                 href="#entradas"
-                className="min-h-[40px] sm:min-h-[42px] inline-flex items-center bg-[#d20a0a] hover:bg-[#b30808] text-white font-condensed text-xs sm:text-[13px] font-semibold uppercase tracking-[0.06em] px-4 transition-colors"
+                className="min-h-[44px] inline-flex items-center bg-[#d20a0a] hover:bg-[#b30808] text-white font-condensed text-xs sm:text-[13px] font-semibold uppercase tracking-[0.06em] px-4 transition-colors"
               >
                 Entradas
               </a>
@@ -143,7 +154,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onMenuOpenChange }) => {
                 href={VFL_LINKS.goliiive}
                 target="_blank"
                 rel="noopener"
-                className="min-h-[40px] sm:min-h-[42px] inline-flex items-center bg-[#d20a0a] hover:bg-[#b30808] text-white font-condensed text-xs sm:text-[13px] font-semibold uppercase tracking-[0.06em] px-4 transition-colors"
+                className="min-h-[44px] inline-flex items-center bg-[#d20a0a] hover:bg-[#b30808] text-white font-condensed text-xs sm:text-[13px] font-semibold uppercase tracking-[0.06em] px-4 transition-colors"
               >
                 Entradas
                 <span className="sr-only"> en Goliiive (abre en nueva pestaña)</span>
@@ -153,7 +164,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onMenuOpenChange }) => {
         </div>
       </header>
 
-      {/* Mobile Navigation Drawer */}
+      {/* Mobile Navigation Drawer with Internal Close Button for Full Focus Trap */}
       {menuOpen && (
         <div
           ref={drawerRef}
@@ -161,27 +172,43 @@ export const Navbar: React.FC<NavbarProps> = ({ onMenuOpenChange }) => {
           id="mobile-menu-drawer"
           role="dialog"
           aria-modal="true"
-          aria-label="Menú de navegación móvil"
-          className="fixed inset-0 top-16 sm:top-[72px] z-50 bg-[#141418] text-white flex flex-col justify-between p-6 md:hidden outline-none"
+          aria-labelledby="mobile-menu-title"
+          className="vfl-dark fixed inset-0 z-50 bg-[#141418] text-white flex flex-col justify-between p-6 md:hidden outline-none overflow-y-auto"
         >
-          <nav aria-label="Navegación móvil" className="flex flex-col divide-y divide-white/10">
-            {[
-              { label: 'Inicio', href: '#inicio' },
-              { label: 'Jornadas Temporada 2', href: '#jornadas' },
-              { label: 'Clasificación Oficial', href: '#clasificacion' },
-              { label: 'Roster de MCs', href: '#mcs' },
-              { label: 'Entradas, Gira y Sponsors', href: '#entradas' },
-            ].map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
+          <div>
+            <div className="flex items-center justify-between pb-4 border-b border-white/15">
+              <h2 id="mobile-menu-title" className="font-condensed text-lg font-bold uppercase tracking-[0.06em] text-zinc-300">
+                Navegación VFL
+              </h2>
+              <button
+                type="button"
                 onClick={() => setMenuOpen(false)}
-                className="min-h-[56px] flex items-center font-condensed text-2xl font-semibold uppercase tracking-[0.03em] text-white active:text-[#ff4d4d]"
+                aria-label="Cerrar menú de navegación"
+                className="min-h-[44px] min-w-[44px] bg-white/12 hover:bg-[#d20a0a] px-4 font-condensed text-xs font-semibold uppercase tracking-[0.06em] text-white transition-colors cursor-pointer"
               >
-                {item.label}
-              </a>
-            ))}
-          </nav>
+                Cerrar <span aria-hidden="true">✕</span>
+              </button>
+            </div>
+
+            <nav aria-label="Navegación móvil" className="flex flex-col divide-y divide-white/10 mt-2">
+              {[
+                { label: 'Inicio', href: '#inicio' },
+                { label: 'Jornadas Temporada 2', href: '#jornadas' },
+                { label: 'Clasificación Oficial', href: '#clasificacion' },
+                { label: 'Roster de MCs', href: '#mcs' },
+                { label: 'Entradas, Gira y Sponsors', href: '#entradas' },
+              ].map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMenuOpen(false)}
+                  className="min-h-[54px] flex items-center font-condensed text-2xl font-semibold uppercase tracking-[0.03em] text-white active:text-[#ff4d4d]"
+                >
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+          </div>
 
           <div className="space-y-4 pt-6 border-t border-white/10">
             {NEXT_JORNADA?.status === 'proxima' ? (
@@ -200,6 +227,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onMenuOpenChange }) => {
                 className="min-h-[48px] flex items-center justify-center w-full bg-[#d20a0a] font-condensed text-base font-semibold uppercase tracking-[0.06em] text-white"
               >
                 Ver entradas en Goliiive
+                <span className="sr-only"> (abre en nueva pestaña)</span>
               </a>
             )}
             <div className="flex items-center justify-center gap-6 text-sm text-zinc-300">
@@ -210,6 +238,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onMenuOpenChange }) => {
                 className="min-h-[44px] inline-flex items-center px-3 hover:text-white"
               >
                 YouTube
+                <span className="sr-only"> (abre en nueva pestaña)</span>
               </a>
               <a
                 href={VFL_LINKS.instagram}
@@ -218,6 +247,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onMenuOpenChange }) => {
                 className="min-h-[44px] inline-flex items-center px-3 hover:text-white"
               >
                 Instagram
+                <span className="sr-only"> (abre en nueva pestaña)</span>
               </a>
             </div>
           </div>

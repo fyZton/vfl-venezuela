@@ -1,5 +1,5 @@
 import { SponsorItem } from '../types/vfl';
-import { VFL_CHANNEL_METRICS } from './jornadas';
+import { VFL_LINKS } from './jornadas';
 
 export const SPONSORS: SponsorItem[] = [
   {
@@ -7,7 +7,7 @@ export const SPONSORS: SponsorItem[] = [
     name: 'GOLIIIVE',
     category: 'Boletería Digital Oficial',
     description: 'Venta online autorizada de entradas (Pago Móvil, tarjeta y divisas).',
-    url: 'https://www.goliiive.com/liga-de-freestyle-venezuela',
+    url: VFL_LINKS.goliiive,
     group: 'comercial',
   },
   {
@@ -54,13 +54,6 @@ export const FORMAT_ROUNDS = [
     name: 'Deluxe 4x4',
     desc: 'Cierre a capela y sobre instrumental decisiva para definir el veredicto del jurado.',
   },
-];
-
-export const SPONSOR_KPIS = [
-  { value: VFL_CHANNEL_METRICS.totalViewsLabel, label: 'Vistas acumuladas en YouTube' },
-  { value: `${VFL_CHANNEL_METRICS.subscribersLabel}+`, label: 'Suscriptores orgánicos' },
-  { value: '436K+', label: 'Récord en una batalla T2' },
-  { value: '4 Jornadas', label: 'Disputadas en Temporada 2' },
 ];
 
 export const SPONSOR_INVENTORY = [

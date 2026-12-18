@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es" class="scroll-smooth">
+<html lang="es" class="motion-safe:scroll-smooth">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -21,6 +21,7 @@
       content="Top batallas, clasificación, jornadas completas, perfiles de MCs y entradas para la próxima jornada de la VFL. #ElPaísMásHipHop."
     />
     <meta property="og:image" content="https://fyzton.github.io/vfl-venezuela/og-image.jpg" />
+    <meta property="og:image:secure_url" content="https://fyzton.github.io/vfl-venezuela/og-image.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -32,22 +33,34 @@
       content="Top batallas, clasificación, jornadas completas, perfiles de MCs y entradas de la Liga Freestyle Venezuela."
     />
     <meta name="twitter:image" content="https://fyzton.github.io/vfl-venezuela/og-image.jpg" />
+    <meta name="twitter:image:alt" content="VFL | Liga Freestyle Venezuela — Temporada 2" />
     <meta name="theme-color" content="#141418" />
 
-    <!-- Fast 4G Connections: Preconnect YouTube Thumbnails & Fonts + Preload Hero LCP -->
+    <!-- 4G Performance: Preconnect, DNS-Prefetch, Responsive LCP Preload & Non-Blocking Fonts -->
     <link rel="preconnect" href="https://i.ytimg.com" />
+    <link rel="dns-prefetch" href="https://www.youtube-nocookie.com" />
     <link
       rel="preload"
       as="image"
-      href="https://i.ytimg.com/vi_webp/YpmJ6lg_Ejg/maxresdefault.webp"
+      href="https://i.ytimg.com/vi_webp/YpmJ6lg_Ejg/sddefault.webp"
+      imagesrcset="https://i.ytimg.com/vi_webp/YpmJ6lg_Ejg/mqdefault.webp 320w, https://i.ytimg.com/vi_webp/YpmJ6lg_Ejg/sddefault.webp 640w, https://i.ytimg.com/vi_webp/YpmJ6lg_Ejg/maxresdefault.webp 1280w"
+      imagesizes="(max-width: 1024px) 100vw, 856px"
       fetchpriority="high"
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
+      rel="preload"
+      as="style"
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Oswald:wght@600;700&display=swap"
-      rel="stylesheet"
+      onload="this.onload=null;this.rel='stylesheet'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Oswald:wght@600;700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
 
     <script type="application/ld+json">
       {
@@ -55,8 +68,10 @@
         "@type": "SportsOrganization",
         "name": "Liga Freestyle Venezuela (VFL)",
         "alternateName": "VFL",
+        "description": "Competición profesional de freestyle rap en Venezuela. Temporada 2 en gira nacional.",
         "url": "https://fyzton.github.io/vfl-venezuela/",
         "logo": "https://fyzton.github.io/vfl-venezuela/apple-touch-icon.png",
+        "image": "https://fyzton.github.io/vfl-venezuela/og-image.jpg",
         "sport": "Freestyle Rap",
         "areaServed": "VE",
         "sameAs": [
@@ -66,8 +81,19 @@
       }
     </script>
   </head>
-  <body class="bg-[#141418] text-[#191919] antialiased selection:bg-[#d20a0a] selection:text-white">
+  <body class="bg-[#141418] text-white antialiased selection:bg-[#d20a0a] selection:text-white">
     <div id="root"></div>
+    <noscript>
+      <div style="padding: 2rem; max-width: 640px; margin: 0 auto; font-family: sans-serif; color: #fff;">
+        <h1>Liga Freestyle Venezuela (VFL) — Temporada 2</h1>
+        <p>Activa JavaScript para explorar la tabla interactiva, batallas embebidas y fichas de MCs.</p>
+        <p>
+          <a href="https://www.youtube.com/@LigaFreestyleVenezuela" style="color: #ff4d4d;">YouTube Oficial</a> ·
+          <a href="https://www.instagram.com/ligafreestylevenezuela/" style="color: #ff4d4d;">Instagram</a> ·
+          <a href="https://www.goliiive.com/liga-de-freestyle-venezuela" style="color: #ff4d4d;">Entradas Goliiive</a>
+        </p>
+      </div>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

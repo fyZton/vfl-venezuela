@@ -21,20 +21,26 @@
   }
 
   :focus-visible {
-    outline: 2px solid #ff4d4d;
+    outline: 2px solid #d20a0a;
     outline-offset: 2px;
   }
+}
 
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      transition-duration: 0.01ms !important;
-    }
+/* Higher-contrast red focus ring on dark surfaces */
+.vfl-dark :focus-visible {
+  outline-color: #ff4d4d;
+}
+
+/* Outside @layer base so it overrides any utility-layer smooth scrolling */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }
 

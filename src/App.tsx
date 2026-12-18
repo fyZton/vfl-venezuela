@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { JornadasSection } from './components/JornadasSection';
@@ -8,25 +8,22 @@ import { TicketsSponsorsSection } from './components/TicketsSponsorsSection';
 import { Footer } from './components/Footer';
 import { VideoModal } from './components/VideoModal';
 import { McProfileModal } from './components/McProfileModal';
+import { MediaKitModal } from './components/MediaKitModal';
 import { ALL_BATTLES } from './data/jornadas';
 import { getJornadaLabel } from './domain/standings';
-import { Battle, McProfile } from './types/vfl';
-
-interface ActiveVideoState {
-  youtubeId: string;
-  title: string;
-  subtitle?: string;
-  battle?: Battle;
-}
+import { ActiveVideoState, Battle, McProfile } from './types/vfl';
 
 export function App() {
   const [activeVideo, setActiveVideo] = useState<ActiveVideoState | null>(null);
   const [selectedMc, setSelectedMc] = useState<McProfile | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mediaKitOpen, setMediaKitOpen] = useState(false);
+  const backgroundRef = useRef<HTMLDivElement>(null);
 
-  // Centralized body scroll lock prevents modal/drawer race conditions
-  const hasOverlayOpen = Boolean(activeVideo || selectedMc || mobileMenuOpen || mediaKitOpen);
+  const hasModalOpen = Boolean(activeVideo || selectedMc || mediaKitOpen);
+  const hasOverlayOpen = hasModalOpen || mobileMenuOpen;
+
+  // Centralized body scroll lock + true DOM `inert` on background while any modal is open
   useEffect(() => {
     document.body.style.overflow = hasOverlayOpen ? 'hidden' : '';
     return () => {
@@ -34,8 +31,22 @@ export function App() {
     };
   }, [hasOverlayOpen]);
 
+  useEffect(() => {
+    const el = backgroundRef.current;
+    if (!el) return;
+    if (hasModalOpen) {
+      el.setAttribute('inert', '');
+      el.setAttribute('aria-hidden', 'true');
+    } else {
+      el.removeAttribute('inert');
+      el.removeAttribute('aria-hidden');
+    }
+  }, [hasModalOpen]);
+
   const handleCloseVideo = useCallback(() => setActiveVideo(null), []);
   const handleCloseMc = useCallback(() => setSelectedMc(null), []);
+  const handleOpenMediaKit = useCallback(() => setMediaKitOpen(true), []);
+  const handleCloseMediaKit = useCallback(() => setMediaKitOpen(false), []);
 
   const handlePlayBattle = useCallback((battle: Battle) => {
     setActiveVideo({
@@ -65,24 +76,26 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-[#141418]">
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[70] focus:bg-[#d20a0a] focus:text-white focus:px-4 focus:py-2 focus:font-condensed focus:uppercase"
-      >
-        Saltar al contenido principal
-      </a>
+      <div ref={backgroundRef}>
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[70] focus:bg-[#d20a0a] focus:text-white focus:px-4 focus:py-2 focus:font-condensed focus:uppercase"
+        >
+          Saltar al contenido principal
+        </a>
 
-      <Navbar onMenuOpenChange={setMobileMenuOpen} />
+        <Navbar onMenuOpenChange={setMobileMenuOpen} />
 
-      <main id="main-content">
-        <HeroSection onPlayVideo={setActiveVideo} />
-        <JornadasSection onPlayVideo={setActiveVideo} />
-        <StandingsSection onSelectMc={setSelectedMc} />
-        <McsSection onSelectMc={setSelectedMc} />
-        <TicketsSponsorsSection onMediaKitOpenChange={setMediaKitOpen} />
-      </main>
+        <main id="main-content">
+          <HeroSection onPlayVideo={setActiveVideo} />
+          <JornadasSection onPlayVideo={setActiveVideo} />
+          <StandingsSection onSelectMc={setSelectedMc} />
+          <McsSection onSelectMc={setSelectedMc} />
+          <TicketsSponsorsSection onOpenMediaKit={handleOpenMediaKit} />
+        </main>
 
-      <Footer />
+        <Footer />
+      </div>
 
       <McProfileModal
         mc={selectedMc}
@@ -96,6 +109,7 @@ export function App() {
         onSelectNext={handlePlayBattle}
         onClose={handleCloseVideo}
       />
+      <MediaKitModal isOpen={mediaKitOpen} onClose={handleCloseMediaKit} />
     </div>
   );
 }

@@ -10,26 +10,10 @@ interface YoutubeThumbProps {
   loading?: 'lazy' | 'eager';
 }
 
-function getThumbUrl(youtubeId: string, variant: ThumbVariant, fallback: boolean): string {
-  if (variant === 'thumb') {
-    return fallback
-      ? `https://i.ytimg.com/vi/${youtubeId}/mqdefault.jpg`
-      : `https://i.ytimg.com/vi_webp/${youtubeId}/mqdefault.webp`;
-  }
-  if (variant === 'card') {
-    return fallback
-      ? `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`
-      : `https://i.ytimg.com/vi_webp/${youtubeId}/sddefault.webp`;
-  }
-  return fallback
-    ? `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`
-    : `https://i.ytimg.com/vi_webp/${youtubeId}/maxresdefault.webp`;
-}
-
-const DIMENSIONS: Record<ThumbVariant, { width: number; height: number }> = {
-  hero: { width: 1280, height: 720 },
-  card: { width: 640, height: 360 },
-  thumb: { width: 320, height: 180 },
+const DIMENSIONS: Record<ThumbVariant, { width: number; height: number; sizes: string }> = {
+  hero: { width: 1280, height: 720, sizes: '(max-width: 1024px) 100vw, 856px' },
+  card: { width: 640, height: 360, sizes: '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 420px' },
+  thumb: { width: 320, height: 180, sizes: '120px' },
 };
 
 export const YoutubeThumb: React.FC<YoutubeThumbProps> = ({
@@ -39,16 +23,34 @@ export const YoutubeThumb: React.FC<YoutubeThumbProps> = ({
   className = '',
   loading,
 }) => {
-  // Track which youtubeId needed fallback so switching youtubeId resets immediately on render
   const [fallbackId, setFallbackId] = useState<string | null>(null);
   const useFallback = fallbackId === youtubeId;
-  const src = getThumbUrl(youtubeId, variant, useFallback);
   const dims = DIMENSIONS[variant];
   const resolvedLoading = loading ?? (variant === 'hero' ? 'eager' : 'lazy');
+
+  const src = useFallback
+    ? variant === 'thumb'
+      ? `https://i.ytimg.com/vi/${youtubeId}/mqdefault.jpg`
+      : `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`
+    : variant === 'thumb'
+      ? `https://i.ytimg.com/vi_webp/${youtubeId}/mqdefault.webp`
+      : variant === 'card'
+        ? `https://i.ytimg.com/vi_webp/${youtubeId}/sddefault.webp`
+        : `https://i.ytimg.com/vi_webp/${youtubeId}/maxresdefault.webp`;
+
+  const srcSet = useFallback
+    ? undefined
+    : variant === 'thumb'
+      ? `https://i.ytimg.com/vi_webp/${youtubeId}/mqdefault.webp 320w`
+      : variant === 'card'
+        ? `https://i.ytimg.com/vi_webp/${youtubeId}/mqdefault.webp 320w, https://i.ytimg.com/vi_webp/${youtubeId}/sddefault.webp 640w`
+        : `https://i.ytimg.com/vi_webp/${youtubeId}/mqdefault.webp 320w, https://i.ytimg.com/vi_webp/${youtubeId}/sddefault.webp 640w, https://i.ytimg.com/vi_webp/${youtubeId}/maxresdefault.webp 1280w`;
 
   return (
     <img
       src={src}
+      srcSet={srcSet}
+      sizes={srcSet ? dims.sizes : undefined}
       alt={alt}
       width={dims.width}
       height={dims.height}
@@ -59,7 +61,6 @@ export const YoutubeThumb: React.FC<YoutubeThumbProps> = ({
         if (!useFallback) setFallbackId(youtubeId);
       }}
       onLoad={(e) => {
-        // YouTube serves a 120x90 grey placeholder when maxres/sddefault does not exist
         if (e.currentTarget.naturalWidth <= 120 && !useFallback) {
           setFallbackId(youtubeId);
         }

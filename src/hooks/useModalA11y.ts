@@ -6,24 +6,42 @@ const FOCUSABLE_SELECTOR =
 export function useModalA11y(
   isOpen: boolean,
   onClose: () => void,
-  containerRef: RefObject<HTMLElement | null>
+  containerRef: RefObject<HTMLElement | null>,
+  isTopMost = true
 ) {
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
+  // Capture triggering element only when the dialog opens, and restore it only when it fully closes
+  const openerRef = useRef<HTMLElement | null>(null);
+  const wasOpenRef = useRef(false);
+
   useEffect(() => {
-    if (!isOpen) return;
+    if (isOpen && !wasOpenRef.current) {
+      openerRef.current = document.activeElement as HTMLElement | null;
+      wasOpenRef.current = true;
+    } else if (!isOpen && wasOpenRef.current) {
+      wasOpenRef.current = false;
+      const opener = openerRef.current;
+      openerRef.current = null;
+      if (opener && document.contains(opener)) {
+        opener.focus();
+      }
+    }
+  }, [isOpen]);
 
-    const previouslyFocused = document.activeElement as HTMLElement | null;
+  // Manage keyboard focus trap & Escape only while open AND top-most
+  useEffect(() => {
+    if (!isOpen || !isTopMost) return;
+
     const container = containerRef.current;
-
-    const focusables = container
-      ? Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
-      : [];
-    if (focusables.length > 0) {
-      focusables[0].focus();
-    } else if (container) {
-      container.focus();
+    if (container && !container.contains(document.activeElement)) {
+      const focusables = Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
+      if (focusables.length > 0) {
+        focusables[0].focus();
+      } else {
+        container.focus();
+      }
     }
 
     const onKeyDown = (e: KeyboardEvent) => {
@@ -39,11 +57,15 @@ export function useModalA11y(
 
         const first = nodes[0];
         const last = nodes[nodes.length - 1];
+        const active = document.activeElement as HTMLElement | null;
 
-        if (e.shiftKey && document.activeElement === first) {
+        if (!active || !container.contains(active) || active === container) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+        } else if (e.shiftKey && active === first) {
           e.preventDefault();
           last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
+        } else if (!e.shiftKey && active === last) {
           e.preventDefault();
           first.focus();
         }
@@ -51,11 +73,6 @@ export function useModalA11y(
     };
 
     window.addEventListener('keydown', onKeyDown);
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      if (previouslyFocused && document.contains(previouslyFocused)) {
-        previouslyFocused.focus();
-      }
-    };
-  }, [isOpen, containerRef]);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, isTopMost, containerRef]);
 }

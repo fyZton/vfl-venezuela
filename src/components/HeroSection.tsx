@@ -7,12 +7,20 @@ import {
   getJornadaLabel,
   getTopBattles,
 } from '../domain/standings';
-import { Battle } from '../types/vfl';
+import { ActiveVideoState, BattleCategory } from '../types/vfl';
 import { YoutubeThumb } from './YoutubeThumb';
 
 interface HeroSectionProps {
-  onPlayVideo: (video: { youtubeId: string; title: string; subtitle?: string; battle?: Battle }) => void;
+  onPlayVideo: (video: ActiveVideoState) => void;
 }
+
+const HERO_CATEGORY_TEXT: Record<BattleCategory, string> = {
+  liga: 'Batalla Estelar',
+  showcase: 'Showcase Estelar',
+  exhibicion: 'Exhibición Estelar',
+  playoff: 'Play-Off Oficial',
+  archivo: 'Archivo Histórico',
+};
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ onPlayVideo }) => {
   const latestJornada = LATEST_COMPLETED_JORNADA;
@@ -20,16 +28,27 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onPlayVideo }) => {
   const topBattles = getTopBattles(6, heroBattle?.youtubeId);
   const leader = OFFICIAL_STANDINGS[0];
   const runnerUp = OFFICIAL_STANDINGS[1];
-  const isTiedAtTop = runnerUp && runnerUp.pts === leader.pts;
+  const isTiedAtTop = Boolean(runnerUp && runnerUp.pts === leader.pts);
+  const bothUnbeaten =
+    isTiedAtTop && leader.d === 0 && leader.dr === 0 && runnerUp.d === 0 && runnerUp.dr === 0;
+  const leaderUnbeaten = leader.d === 0 && leader.dr === 0;
   const mvpName =
     OFFICIAL_STANDINGS.find((s) => s.mc.id === latestJornada.mvpId)?.mc.name ?? leader.mc.name;
 
+  const cityShort = latestJornada.city.split(',')[0].toUpperCase();
+  const headlineText = NEXT_JORNADA
+    ? `${cityShort} HIZO HISTORIA: RUMBO A LA JORNADA ${NEXT_JORNADA.number}`
+    : `${latestJornada.name.toUpperCase()}: LO MEJOR DE LA TEMPORADA 2`;
+  const heroCtaLabel = heroBattle
+    ? `Ver ${heroBattle.category === 'showcase' ? 'Showcase' : 'Batalla'} J${latestJornada.number}`
+    : `Ver Jornada ${latestJornada.number}`;
+
   return (
-    <section id="inicio" className="bg-[#f5f5f5]">
+    <section id="inicio" className="bg-[#f5f5f5] text-[#191919]">
       {/* Asymmetric Hero + Dark Top Battles Rail */}
       <div className="mx-auto max-w-[1360px] px-0 sm:px-6 lg:px-8 pt-0 sm:pt-6 pb-8 sm:pb-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 lg:gap-6 items-stretch">
-          {/* Left ~68%: Main Photo + Flush Editorial White Headline Card (Zero Overhang) */}
+          {/* Left ~68%: Main Photo + Flush Symmetrical White Headline Card */}
           <div className="lg:col-span-8 flex flex-col bg-[#ffffff]">
             {heroBattle && (
               <button
@@ -51,7 +70,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onPlayVideo }) => {
                   variant="hero"
                   className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent"
+                />
                 <span className="absolute top-4 right-4 bg-black/85 text-white text-xs font-semibold px-2.5 py-1 tabular-nums">
                   <span aria-hidden="true">▶ </span>
                   {heroBattle.duration}
@@ -59,14 +81,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onPlayVideo }) => {
               </button>
             )}
 
-            {/* Flush White Headline Card — Aligned 100% with Photo Edges */}
+            {/* Flush Symmetrical White Headline Card */}
             <div className="relative bg-[#ffffff] px-5 sm:px-8 pt-6 pb-7 sm:-mt-10 sm:mx-6 z-10 shadow-[0_-8px_24px_rgba(0,0,0,0.08)]">
-              <div className="h-[5px] w-24 bg-[#d20a0a] vfl-slash mb-4" />
+              <div className="h-[5px] w-24 bg-[#d20a0a] vfl-slash mb-4" aria-hidden="true" />
               <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#595959]">
-                Liga Freestyle Venezuela · {latestJornada.name} · Showcase Estelar
+                Liga Freestyle Venezuela · {latestJornada.name}
+                {heroBattle ? ` · ${HERO_CATEGORY_TEXT[heroBattle.category]}` : ''}
               </p>
               <h1 className="mt-1.5 font-condensed text-4xl sm:text-[52px] font-bold uppercase leading-[0.96] tracking-[0.01em] text-[#191919]">
-                MARACAY HIZO HISTORIA: RUMBO A LA JORNADA {NEXT_JORNADA?.number ?? '05'}
+                {headlineText}
               </h1>
               <p className="mt-3 text-sm sm:text-[15px] text-[#404040] leading-relaxed max-w-2xl">
                 {isTiedAtTop ? (
@@ -74,15 +97,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onPlayVideo }) => {
                     <strong className="text-[#191919]">
                       {leader.mc.name} y {runnerUp.mc.name}
                     </strong>{' '}
-                    comparten la cima invictos con {leader.pts} puntos tras la {latestJornada.name}{' '}
-                    (MVP: {mvpName} en la {latestJornada.venue}), noche coronada por el Showcase de
-                    Gona y Reis Bélico.
+                    comparten la cima{bothUnbeaten ? ' invictos' : ''} con {leader.pts} puntos tras
+                    la {latestJornada.name} (MVP: {mvpName} en la {latestJornada.venue})
+                    {heroBattle ? `, encabezada por ${heroBattle.mcA} vs. ${heroBattle.mcB}.` : '.'}
                   </>
                 ) : (
                   <>
-                    <strong className="text-[#191919]">{leader.mc.name}</strong> lidera la tabla con{' '}
-                    {leader.pts} puntos tras la {latestJornada.name} en la {latestJornada.venue} (MVP:{' '}
-                    {mvpName}).
+                    <strong className="text-[#191919]">{leader.mc.name}</strong> lidera la tabla
+                    {leaderUnbeaten ? ' invicto' : ''} con {leader.pts} puntos tras la{' '}
+                    {latestJornada.name} en la {latestJornada.venue} (MVP: {mvpName}).
                   </>
                 )}
               </p>
@@ -101,7 +124,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onPlayVideo }) => {
                     }
                     className="min-h-[44px] bg-[#191919] hover:bg-[#d20a0a] text-white font-condensed text-sm font-semibold uppercase tracking-[0.06em] px-6 py-3 transition-colors cursor-pointer"
                   >
-                    <span aria-hidden="true">▶ </span>Ver Showcase J04
+                    <span aria-hidden="true">▶ </span>
+                    {heroCtaLabel}
                   </button>
                 )}
                 <a
@@ -114,11 +138,17 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onPlayVideo }) => {
             </div>
           </div>
 
-          {/* Right ~32%: Matte Charcoal "TOP BATALLAS" Numbered Rail (Derived, Zero Duplicates) */}
-          <aside className="lg:col-span-4 bg-[#19191d] text-white p-6 flex flex-col justify-between">
+          {/* Right ~32%: Matte Charcoal "TOP BATALLAS" Rail */}
+          <aside
+            aria-labelledby="top-batallas-heading"
+            className="vfl-dark lg:col-span-4 bg-[#19191d] text-white p-6 flex flex-col justify-between"
+          >
             <div>
               <div className="flex items-center justify-between pb-4 border-b border-[#d20a0a]">
-                <h2 className="font-condensed text-2xl font-bold uppercase tracking-[0.03em] text-white">
+                <h2
+                  id="top-batallas-heading"
+                  className="font-condensed text-2xl font-bold uppercase tracking-[0.03em] text-white"
+                >
                   TOP BATALLAS T2
                 </h2>
                 <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-300">
@@ -144,8 +174,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onPlayVideo }) => {
                       <span className="shrink-0 mt-0.5 h-7 w-7 bg-[#d20a0a] text-white font-condensed text-base font-bold flex items-center justify-center tabular-nums">
                         {idx + 1}
                       </span>
-                      <div className="min-w-0 flex-1">
-                        <span className="block text-[11px] font-medium uppercase tracking-[0.04em] text-zinc-400">
+                      <span className="min-w-0 flex-1 block">
+                        <span className="block text-[11px] font-semibold uppercase tracking-[0.04em] text-zinc-400">
                           {getJornadaLabel(item.jornadaId)} · {item.views} vistas
                         </span>
                         <span className="mt-0.5 block font-condensed text-[17px] font-semibold uppercase leading-snug tracking-[0.02em] text-white group-hover:text-[#ff4d4d] transition-colors">
@@ -156,10 +186,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onPlayVideo }) => {
                             {item.note}
                           </span>
                         )}
-                      </div>
+                      </span>
                       <span
                         aria-hidden="true"
-                        className="shrink-0 self-center text-xs text-zinc-500 group-hover:text-white transition-colors"
+                        className="shrink-0 self-center text-xs text-zinc-400 group-hover:text-white transition-colors"
                       >
                         ▶
                       </span>
@@ -179,12 +209,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onPlayVideo }) => {
         </div>
       </div>
 
-      {/* 2-Column Dark Charcoal Event Bar: ÚLTIMA JORNADA / PRÓXIMA FECHA */}
-      <div className="bg-[#1c1c20] text-white border-t border-white/10">
+      {/* 2-Column Dark Charcoal Event Bar */}
+      <div className="vfl-dark bg-[#1c1c20] text-white border-t border-white/10">
         <h2 className="sr-only">Resumen de última jornada y próxima fecha</h2>
         <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-white/10">
-            {/* Left: Last Completed Matchday */}
             <div className="py-7 md:pr-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
               <div className="space-y-1.5">
                 <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-300">
@@ -215,14 +244,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onPlayVideo }) => {
               )}
             </div>
 
-            {/* Right: Next Event */}
             <div className="py-7 md:pl-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
               <div className="space-y-1.5">
                 <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#ff4d4d]">
-                  Próxima fecha · {NEXT_JORNADA?.shortDate ?? 'Próximamente'}
+                  {NEXT_JORNADA ? `Próxima fecha · ${NEXT_JORNADA.shortDate}` : 'Temporada 2 · Gira Nacional'}
                 </span>
                 <h3 className="font-condensed text-3xl font-bold uppercase tracking-[0.02em] text-white leading-none">
-                  JORNADA {NEXT_JORNADA?.number ?? '05'} · TEMPORADA 2
+                  {NEXT_JORNADA
+                    ? `JORNADA ${NEXT_JORNADA.number} · TEMPORADA 2`
+                    : 'PRÓXIMA FECHA POR ANUNCIAR'}
                 </h3>
                 <p className="text-sm text-zinc-300">
                   Anuncio oficial de sede y preventa vía Goliiive y tiendas Jagi Caps

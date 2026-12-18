@@ -7,22 +7,15 @@ import {
   getStandingByMcId,
 } from '../domain/standings';
 import { useModalA11y } from '../hooks/useModalA11y';
-import { Battle, FormResult, McProfile } from '../types/vfl';
+import { ActiveVideoState, FORM_BADGE_CLASS, FORM_LABELS, McProfile } from '../types/vfl';
 import { YoutubeThumb } from './YoutubeThumb';
 
 interface McProfileModalProps {
   mc: McProfile | null;
   isTopMost?: boolean;
   onClose: () => void;
-  onPlayVideo: (video: { youtubeId: string; title: string; subtitle?: string; battle?: Battle }) => void;
+  onPlayVideo: (video: ActiveVideoState) => void;
 }
-
-const FORM_STYLE: Record<FormResult, string> = {
-  V: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-  VR: 'bg-sky-50 text-sky-800 border-sky-200',
-  DR: 'bg-amber-50 text-amber-800 border-amber-200',
-  D: 'bg-rose-50 text-[#b30808] border-rose-200',
-};
 
 export const McProfileModal: React.FC<McProfileModalProps> = ({
   mc,
@@ -31,7 +24,7 @@ export const McProfileModal: React.FC<McProfileModalProps> = ({
   onPlayVideo,
 }) => {
   const dialogRef = useRef<HTMLDivElement>(null);
-  useModalA11y(Boolean(mc) && isTopMost, onClose, dialogRef);
+  useModalA11y(Boolean(mc), onClose, dialogRef, isTopMost);
 
   const mcBattles = useMemo(() => (mc ? getBattlesForMc(mc.id) : []), [mc]);
   const standing = useMemo(() => (mc ? getStandingByMcId(mc.id) : undefined), [mc]);
@@ -53,19 +46,19 @@ export const McProfileModal: React.FC<McProfileModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Dark Header */}
-        <div className="bg-[#141418] text-white px-5 py-4 flex items-center justify-between gap-4">
+        <div className="vfl-dark bg-[#141418] text-white px-5 py-4 flex items-center justify-between gap-4">
           <div className="min-w-0">
             <span className="block text-xs font-semibold uppercase tracking-[0.06em] text-[#ff4d4d]">
               {standing
                 ? `Posición #${standing.officialRank} · ${mc.state}`
                 : `Invitado Estelar · ${mc.state}`}
             </span>
-            <h3
+            <h2
               id="mc-modal-title"
               className="font-condensed text-3xl sm:text-4xl font-bold uppercase leading-none mt-0.5 truncate"
             >
               {mc.name}
-            </h3>
+            </h2>
           </div>
           <button
             type="button"
@@ -81,17 +74,17 @@ export const McProfileModal: React.FC<McProfileModalProps> = ({
         <div className="relative aspect-[16/8] bg-black overflow-hidden">
           <YoutubeThumb
             youtubeId={mc.accentYoutubeId}
-            alt={mc.name}
+            alt=""
             variant="card"
             className={`h-full w-full object-cover ${mc.thumbPosition || 'object-center'} scale-[1.08]`}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
+          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
           {mc.isChampion && (
             <span className="absolute top-3 left-3 bg-[#d20a0a] text-white font-condensed text-xs font-semibold uppercase tracking-[0.06em] px-2.5 py-1">
               Campeón Defensor Temporada 1
             </span>
           )}
-          <p className="absolute bottom-3 left-4 right-4 text-xs sm:text-sm font-medium text-white/95">
+          <p className="absolute bottom-3 left-4 right-4 text-xs sm:text-sm font-semibold text-white">
             {mc.tagline}
           </p>
         </div>
@@ -104,7 +97,7 @@ export const McProfileModal: React.FC<McProfileModalProps> = ({
               {mc.styles.map((style) => (
                 <span
                   key={style}
-                  className="bg-[#f3f3f5] border border-[#e2e2e6] px-2.5 py-1 font-condensed text-xs font-semibold uppercase tracking-[0.05em] text-[#191919]"
+                  className="bg-[#f3f3f5] border border-[#d4d4d8] px-2.5 py-1 font-condensed text-xs font-semibold uppercase tracking-[0.05em] text-[#191919]"
                 >
                   {style}
                 </span>
@@ -119,31 +112,41 @@ export const McProfileModal: React.FC<McProfileModalProps> = ({
                   <div className="font-condensed text-2xl sm:text-3xl font-bold text-[#191919] tabular-nums">
                     {standing.pj}
                   </div>
-                  <div className="text-[11px] font-semibold uppercase text-[#595959]">PJ</div>
+                  <div className="text-[11px] font-semibold uppercase text-[#595959]">
+                    <abbr title="Batallas jugadas" className="no-underline">PJ</abbr>
+                  </div>
                 </div>
                 <div>
                   <div className="font-condensed text-2xl sm:text-3xl font-bold text-[#191919] tabular-nums">
                     {standing.pts}
                   </div>
-                  <div className="text-[11px] font-semibold uppercase text-[#595959]">PTS</div>
+                  <div className="text-[11px] font-semibold uppercase text-[#595959]">
+                    <abbr title="Puntos totales" className="no-underline">PTS</abbr>
+                  </div>
                 </div>
                 <div>
                   <div className="font-condensed text-2xl sm:text-3xl font-bold text-[#191919] tabular-nums">
                     {standing.ptb.toFixed(1)}
                   </div>
-                  <div className="text-[11px] font-semibold uppercase text-[#595959]">PTB</div>
+                  <div className="text-[11px] font-semibold uppercase text-[#595959]">
+                    <abbr title="Puntos de Batalla" className="no-underline">PTB</abbr>
+                  </div>
                 </div>
                 <div>
                   <div className="font-condensed text-2xl sm:text-3xl font-bold text-[#191919] tabular-nums">
                     {standing.v + standing.vr}-{standing.dr + standing.d}
                   </div>
-                  <div className="text-[11px] font-semibold uppercase text-[#595959]">G-P</div>
+                  <div className="text-[11px] font-semibold uppercase text-[#595959]">
+                    <abbr title="Ganadas - Perdidas" className="no-underline">G-P</abbr>
+                  </div>
                 </div>
                 <div>
                   <div className="font-condensed text-2xl sm:text-3xl font-bold text-[#b30808] tabular-nums">
                     {standing.mvp}
                   </div>
-                  <div className="text-[11px] font-semibold uppercase text-[#595959]">MVP</div>
+                  <div className="text-[11px] font-semibold uppercase text-[#595959]">
+                    <abbr title="Veces MVP de la jornada" className="no-underline">MVP</abbr>
+                  </div>
                 </div>
               </div>
 
@@ -153,12 +156,13 @@ export const McProfileModal: React.FC<McProfileModalProps> = ({
                 </span>
                 <div className="inline-flex items-center gap-1.5">
                   {standing.form.map((res, i) => (
-                    <span
+                    <abbr
                       key={i}
-                      className={`inline-flex h-6 min-w-[28px] items-center justify-center px-1.5 border text-xs font-semibold ${FORM_STYLE[res]}`}
+                      title={FORM_LABELS[res]}
+                      className={`no-underline inline-flex h-6 min-w-[28px] items-center justify-center px-1.5 border text-xs font-semibold ${FORM_BADGE_CLASS[res]}`}
                     >
                       {res}
-                    </span>
+                    </abbr>
                   ))}
                 </div>
               </div>
@@ -166,9 +170,9 @@ export const McProfileModal: React.FC<McProfileModalProps> = ({
           )}
 
           <div>
-            <h4 className="font-condensed text-lg font-bold uppercase tracking-[0.03em] text-[#191919] pb-2 border-b border-[#e5e5e5]">
+            <h3 className="font-condensed text-lg font-bold uppercase tracking-[0.03em] text-[#191919] pb-2 border-b border-[#e5e5e5]">
               Batallas en la VFL ({mcBattles.length})
-            </h4>
+            </h3>
 
             <div className="divide-y divide-[#e5e5e5]">
               {mcBattles.map((battle) => {
@@ -187,23 +191,24 @@ export const McProfileModal: React.FC<McProfileModalProps> = ({
                     }
                     className="w-full min-h-[60px] py-3.5 flex items-center justify-between gap-4 text-left hover:bg-[#f5f5f5] transition-colors cursor-pointer group"
                   >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <p className="font-condensed text-xl font-bold uppercase text-[#191919] group-hover:text-[#d20a0a] transition-colors truncate">
+                    <span className="min-w-0 block">
+                      <span className="flex items-center gap-2">
+                        <span className="font-condensed text-xl font-bold uppercase text-[#191919] group-hover:text-[#d20a0a] transition-colors truncate">
                           {battle.mcA} vs. {battle.mcB}
-                        </p>
+                        </span>
                         {outcome && (
                           <span
-                            className={`shrink-0 inline-flex h-5 min-w-[24px] items-center justify-center px-1 border text-[10px] font-semibold ${FORM_STYLE[outcome]}`}
+                            title={FORM_LABELS[outcome]}
+                            className={`shrink-0 inline-flex h-5 min-w-[24px] items-center justify-center px-1 border text-[10px] font-semibold ${FORM_BADGE_CLASS[outcome]}`}
                           >
                             {outcome}
                           </span>
                         )}
-                      </div>
-                      <p className="text-xs text-[#595959]">
+                      </span>
+                      <span className="block text-xs text-[#595959] mt-0.5">
                         {getJornadaLabel(battle.jornadaId)} · {battle.views} vistas · {battle.duration}
-                      </p>
-                    </div>
+                      </span>
+                    </span>
                     <span className="shrink-0 font-condensed text-xs font-bold uppercase tracking-[0.06em] text-[#b30808]">
                       <span aria-hidden="true">▶ </span>Ver
                     </span>

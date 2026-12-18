@@ -1,11 +1,11 @@
 import React, { useRef } from 'react';
 import { VFL_LINKS } from '../data/jornadas';
 import { useModalA11y } from '../hooks/useModalA11y';
-import { Battle } from '../types/vfl';
+import { ActiveVideoState, Battle } from '../types/vfl';
 import { YoutubeThumb } from './YoutubeThumb';
 
 interface VideoModalProps {
-  video: { youtubeId: string; title: string; subtitle?: string; battle?: Battle } | null;
+  video: ActiveVideoState | null;
   nextBattle?: Battle | null;
   onSelectNext?: (battle: Battle) => void;
   onClose: () => void;
@@ -24,12 +24,12 @@ export const VideoModal: React.FC<VideoModalProps> = ({
 
   const watchUrl = `https://www.youtube.com/watch?v=${video.youtubeId}`;
   const whatsappText = encodeURIComponent(
-    `Mira "${video.title}" de la Liga Freestyle Venezuela (VFL): ${watchUrl} · Tabla y jornadas: https://fyzton.github.io/vfl-venezuela/`
+    `Mira "${video.title}" de la Liga Freestyle Venezuela (VFL): ${watchUrl} · Tabla y jornadas: ${VFL_LINKS.site}`
   );
 
   return (
     <div
-      className="fixed inset-0 z-[60] bg-black/90 flex items-center justify-center p-3 sm:p-6"
+      className="vfl-dark fixed inset-0 z-[60] bg-black/90 flex items-center justify-center p-3 sm:p-6"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -47,12 +47,12 @@ export const VideoModal: React.FC<VideoModalProps> = ({
             <span className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#ff4d4d]">
               Liga Freestyle Venezuela · YouTube Oficial
             </span>
-            <h3
+            <h2
               id="video-modal-title"
               className="font-condensed text-xl sm:text-2xl font-bold uppercase text-white truncate"
             >
               {video.title}
-            </h3>
+            </h2>
           </div>
           <button
             type="button"
@@ -83,36 +83,39 @@ export const VideoModal: React.FC<VideoModalProps> = ({
           />
         </div>
 
-        {/* Retention & Viral Sharing Bar */}
+        {/* Retention & Viral Sharing Bar (>=44px Hitboxes + Consistent External Link SR Labels) */}
         <div className="px-4 sm:px-5 py-3.5 bg-[#0e0e11] border-t border-white/10 flex flex-col gap-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
             <span className="text-zinc-300">
               {video.subtitle || '@LigaFreestyleVenezuela'}
             </span>
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
               <a
                 href={`https://wa.me/?text=${whatsappText}`}
                 target="_blank"
                 rel="noopener"
-                className="min-h-[40px] inline-flex items-center px-3 bg-white/10 hover:bg-emerald-700 font-condensed text-xs font-semibold uppercase tracking-[0.06em] text-white transition-colors"
+                className="min-h-[44px] inline-flex items-center px-3.5 bg-white/10 hover:bg-emerald-700 font-condensed text-xs font-semibold uppercase tracking-[0.06em] text-white transition-colors"
               >
                 Compartir WhatsApp
+                <span className="sr-only"> (abre en nueva pestaña)</span>
               </a>
               <a
                 href={VFL_LINKS.youtubeSubscribe}
                 target="_blank"
                 rel="noopener"
-                className="min-h-[40px] inline-flex items-center px-3 bg-[#d20a0a] hover:bg-[#b30808] font-condensed text-xs font-semibold uppercase tracking-[0.06em] text-white transition-colors"
+                className="min-h-[44px] inline-flex items-center px-3.5 bg-[#d20a0a] hover:bg-[#b30808] font-condensed text-xs font-semibold uppercase tracking-[0.06em] text-white transition-colors"
               >
                 Suscribirme YT
+                <span className="sr-only"> (abre en nueva pestaña)</span>
               </a>
               <a
                 href={watchUrl}
                 target="_blank"
                 rel="noopener"
-                className="min-h-[40px] inline-flex items-center px-2 font-condensed text-xs font-semibold uppercase tracking-[0.06em] text-zinc-200 hover:text-white transition-colors"
+                className="min-h-[44px] inline-flex items-center px-2.5 font-condensed text-xs font-semibold uppercase tracking-[0.06em] text-zinc-200 hover:text-white transition-colors"
               >
                 Ver en YouTube <span aria-hidden="true" className="ml-1">→</span>
+                <span className="sr-only"> (abre en nueva pestaña)</span>
               </a>
             </div>
           </div>
